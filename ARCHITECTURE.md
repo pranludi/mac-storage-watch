@@ -1,4 +1,4 @@
-# Phase 1 & 2 architecture
+# Phase 1–3 architecture
 
 **English** · [한국어](ARCHITECTURE.ko.md) · [README](README.md)
 
@@ -34,3 +34,11 @@ The scanner merges overlapping roots before walking them. It collects findings i
 Inventory covers `/Applications`, `/System/Applications`, and `~/Applications` through two levels of subfolders. A unique bundle ID can link a Library entry to an app after removing a known file suffix. Shared groups, launch agents, duplicate IDs, and possible helpers stay protected. Unmatched ID-like names are low-confidence leads. The report compares the latest matching `inventory.ids` only when both lists are nonempty and complete for the same method, scope, and exclusions. Moving an app can also make an ID disappear.
 
 Developer categories use conventional paths. A version directory or model folder does not establish which runtime is active. The scanner does not hash models, inspect sessions, or infer recoverable space.
+
+## Storage trends
+
+The app launches the Rust CLI in a separate process. It reads snapshots newest first and atomically replaces `trends.html` in the private store. The ordinary report's 12-record cap does not apply. Full snapshots share a 48 MiB budget. For records larger than the remaining budget the reader keeps totals from the first line of schema 1 and omits path analysis.
+
+The browser separates records by device, scope and method. Local calendar dates map to day numbers to avoid daylight saving offsets. Comparisons require measured values, zero errors and equal skip counts on both sides. Equal counts can still hide different exclusions. Common paths meeting these requirements in adjacent records remain visible even when overall totals cannot be compared.
+
+The browser supplements summary rows with diagnostic findings and ranks up to eight growing paths. Overlapping ancestors and descendants compete by increase, with the more specific path winning ties. Child growth is shown as context. Missing paths never imply zero bytes.

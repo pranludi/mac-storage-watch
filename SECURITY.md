@@ -25,3 +25,7 @@ Only diagnostic scopes collect app metadata or query Docker. The app inventory r
 Developer and combined scans may invoke an existing Docker Desktop CLI. They inspect the current endpoint, require the expected local Unix socket, pin the host, and request aggregate sizes with `docker system df`. Remote endpoints and connection overrides are skipped. The app does not start Docker or prune resources. Excluding `.docker` skips the daemon query. The separate Docker image measurement still uses filesystem metadata.
 
 Some Library locations require macOS consent. Access denials and timeouts remain visible. Apple-managed top-level entries beginning with `com.apple.` in the selected Library areas are skipped. A skip or failed read is never a deletion signal.
+
+## Protect trend history
+
+`trends.html` can contain records and diagnostic data from scopes outside the current view. Keep the file private. Opening trends refreshes only the derived report. It leaves snapshots, scan targets and scheduling settings untouched.

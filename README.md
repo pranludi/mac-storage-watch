@@ -89,6 +89,23 @@ target/release/storage-cli watch project:Projects/example
 
 The report distinguishes allocated and logical bytes, including sparse Docker images. The optional local Docker summary is separate from filesystem totals. Nested rows such as IDE versions are already included in parent totals. Diagnostic scopes skip absent optional roots. A missing size stays unknown. See [diagnostic rules](ARCHITECTURE.md) and [privacy boundaries](SECURITY.md).
 
+## Phase 3 · Storage trends
+
+Click **변화 추적** (Storage trends) in the app to open a local report from saved history. This does not trigger a scan. You can also use the command line.
+
+```sh
+open -n --env MSW_MANUAL_ACTION=trends "target/release/Mac Storage Watch.app"
+target/release/storage-cli trends
+target/release/storage-cli trends --no-open
+```
+
+1. Choose a scope. Each device, scope, method and exclusion set has its own series.
+2. Select **일별** (day), **주별** (week), **월별** (month) or **스캔별** (scan). Each calendar period uses its last observation in the browser's local time. Weeks start on Monday. A single day of history opens in scan mode.
+3. Choose allocated or logical bytes and set the spike threshold. The default is an increase of at least 1,024 MiB over the preceding period. A missing period or a period measured only under other conditions breaks the comparison.
+4. Select a row to inspect growing paths and their children. Partial measurements suppress overall spike detection. Growth in a common path is a lead for investigation.
+
+Scans remain manual. Repeat the same scope on different days to build history. Use `--no-open` to generate the report without launching a browser.
+
 ## Reading the results
 
 - **Unmeasured (미측정)** means the size is unknown. Denied access or a missing required path makes the scan partial.

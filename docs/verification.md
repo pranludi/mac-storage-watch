@@ -42,3 +42,15 @@ Run in a logged-in macOS GUI session. A separate test app creates 5,201 fixture 
 4. Run **프로젝트 빌드** on a test project with files in `target`, `node_modules`, and `src`. Only the first two directories should appear. Confirm the original files remain unchanged.
 
 Use synthetic data for published tests. The report tests cover literal markup in app names, filtering, paging, and exact ID links. Rust tests cover ambiguous IDs, helpers, protected locations, scope overlap, and rejection of nonlocal Docker endpoints.
+
+## Verify storage trends
+
+```sh
+./desktop/build.sh
+node desktop/test-trends.mjs
+TZ=America/Los_Angeles node desktop/test-trends.mjs
+```
+
+The test builds a real CLI report from 16 synthetic snapshots in a temporary home under `target`. It runs the embedded scripts and covers year boundaries, leap day, daylight saving time, gaps, other scopes, partial scans, overlapping paths, threshold changes and metric selection.
+
+Open **변화 추적** in the app and switch between all four modes. Check that the final observation represents each period. With no comparable pair, spike counts should display **비교 불가** (unavailable). Compare snapshot counts and checksums before and after opening the report.

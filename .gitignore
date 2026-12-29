@@ -19,3 +19,4 @@ scan.lock
 details.msw
 *.pages
 inventory.ids
+/trends.html

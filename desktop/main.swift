@@ -26,6 +26,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
   lazy var start = button("스캔 시작", #selector(scan))
   lazy var cancel = button("취소", #selector(stop))
   lazy var latest = button("최근 기록", #selector(reload))
+  lazy var timeline = button("변화 추적", #selector(trends))
   lazy var browser = button("보고서 열기", #selector(report))
   lazy var finder = button("Finder에서 보기", #selector(reveal))
   lazy var enter = button("폴더 열기", #selector(down))
@@ -120,7 +121,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
       row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
     }
     line([scope, custom, exclusions, start, cancel, NSView(), latest, browser])
-    line([spinner, status, NSView()])
+    line([spinner, status, NSView(), timeline])
     line([up, location, NSView(), enter, finder])
     stack.addArrangedSubview(scroll)
     scroll.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
@@ -143,7 +144,9 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
     #if INTEGRATION
       DispatchQueue.main.async { Integration.begin(self, home) }
     #else
-      if let action = ProcessInfo.processInfo.environment["MSW_MANUAL_ACTION"],
+      if ProcessInfo.processInfo.environment["MSW_MANUAL_ACTION"] == "trends" {
+        trends()
+      } else if let action = ProcessInfo.processInfo.environment["MSW_MANUAL_ACTION"],
         let choice = ["quick": 0, "diagnose": 3, "apps": 4, "dev-ai": 5][action]
       {
         scope.selectItem(at: choice)
@@ -157,7 +160,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
   @objc func scopeChanged() { refresh() }
   func refresh() {
     let idle = process == nil
-    for c in [start, latest, scope, exclusions] as [NSControl] { c.isEnabled = idle }
+    for c in [start, latest, scope, exclusions, timeline] as [NSControl] { c.isEnabled = idle }
     custom.isEnabled = idle && [1, 6].contains(scope.indexOfSelectedItem)
     cancel.isEnabled = input != nil && !cancelling
     browser.isEnabled = idle && record != nil
@@ -316,6 +319,37 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
       pagination.stringValue = ""
       refresh()
     }
+  }
+  @objc func trends() {
+    guard process == nil else { return }
+    let job = Process()
+    job.executableURL = cli
+    job.arguments = ["trends", "--no-open"]
+    job.environment = ["HOME": home.path]
+    job.terminationHandler = { completed in
+      DispatchQueue.main.async {
+        self.process = nil
+        self.spinner.stopAnimation(nil)
+        self.refresh()
+        let url = store.appendingPathComponent("trends.html")
+        guard completed.terminationStatus == 0,
+          url.resolvingSymlinksInPath().path == url.path,
+          NSWorkspace.shared.open(url)
+        else {
+          self.status.stringValue = "변화 추적 실패 · 저장된 기록과 접근 권한을 확인하세요."
+          return
+        }
+        self.status.stringValue = "변화 추적 · 로컬 기록을 브라우저에서 열었습니다."
+      }
+    }
+    do { try job.run() } catch {
+      status.stringValue = error.localizedDescription
+      return
+    }
+    process = job
+    status.stringValue = "저장된 스캔 기록 분석 중…"
+    spinner.startAnimation(nil)
+    refresh()
   }
   @objc func report() {
     guard let url = record?.appendingPathComponent("report.html"),

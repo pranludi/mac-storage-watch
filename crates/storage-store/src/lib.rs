@@ -1,6 +1,7 @@
 //! Versioned, local snapshots. Each directory appears atomically after a complete scan.
 pub mod details;
 mod diagnosis;
+pub mod trends;
 use std::{
     fs,
     io::{self, Write},

@@ -24,7 +24,12 @@ All diagnostics are read-only. Path matches cannot establish recent use or safe 
 
 ## 3. Track long-term changes and optionally compare devices
 
-Show daily, weekly, and monthly trends and the largest increases. Distinguish missing observations from changes in scan scope. Scheduling and summary sharing will require explicit opt-in. Default summaries will exclude file paths and raw data.
+- [x] Track daily, weekly, monthly and within-day scan changes.
+- [x] Distinguish missing periods from observations under different conditions.
+- [x] Adjust spike thresholds and investigate growing paths.
+- [ ] Evaluate opt-in scheduling and cross-device summary comparisons.
+
+All current analysis runs locally on demand.
 
 ## 4. Review proposed actions
 
