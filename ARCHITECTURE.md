@@ -1,4 +1,4 @@
-# Phase 1–3 architecture
+# Phase 1–4 architecture
 
 **English** · [한국어](ARCHITECTURE.ko.md) · [README](README.md)
 
@@ -42,3 +42,11 @@ The app launches the Rust CLI in a separate process. It reads snapshots newest f
 The browser separates records by device, scope and method. Local calendar dates map to day numbers to avoid daylight saving offsets. Comparisons require measured values, zero errors and equal skip counts on both sides. Equal counts can still hide different exclusions. Common paths meeting these requirements in adjacent records remain visible even when overall totals cannot be compared.
 
 The browser supplements summary rows with diagnostic findings and ranks up to eight growing paths. Overlapping ancestors and descendants compete by increase, with the more specific path winning ties. Child growth is shown as context. Missing paths never imply zero bytes.
+
+## Cleanup review and estimates
+
+The `review` command reuses the trend reader and its 48 MiB detail budget. It generates a separate `review.html`. Summary-only records yield no candidates. Each snapshot supplies diagnostic findings and designated paths. During a partial scan, a path can still qualify if both sizes are known and its own error and skip counts are zero.
+
+Designated paths include the Cargo registry, Gradle caches, Homebrew cache, Xcode DerivedData, JetBrains caches and npm's `_cacache`. Project scans consider only the specified project's `target` and `node_modules`. App caches require a matching bundle ID and an inventory without errors. Ambiguous paths, nested findings and uncertain ownership stay out of estimates.
+
+Selections live in browser memory. The calculation processes shorter paths first and counts a selected ancestor and its descendants only once. Hard-link attribution depends on which path the scanner counted first. Risk labels prompt review of recovery costs.

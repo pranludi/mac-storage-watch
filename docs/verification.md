@@ -54,3 +54,14 @@ TZ=America/Los_Angeles node desktop/test-trends.mjs
 The test builds a real CLI report from 16 synthetic snapshots in a temporary home under `target`. It runs the embedded scripts and covers year boundaries, leap day, daylight saving time, gaps, other scopes, partial scans, overlapping paths, threshold changes and metric selection.
 
 Open **변화 추적** in the app and switch between all four modes. Check that the final observation represents each period. With no comparable pair, spike counts should display **비교 불가** (unavailable). Compare snapshot counts and checksums before and after opening the report.
+
+## Verify cleanup review
+
+```sh
+./desktop/build.sh
+node desktop/test-review.mjs
+```
+
+The test generates a real CLI report from synthetic records. It covers errors and missing measurements, incomplete inventories, path overlap, project scope, search and clearing selections across snapshots.
+
+Open **정리 후보 검토** in the app and select candidates one at a time. Compare the upper estimate with the selected allocated bytes. Verify that items on hold and protected entries cannot be selected. Reset and compare source snapshot checksums before and after review.

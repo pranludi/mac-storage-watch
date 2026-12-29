@@ -32,26 +32,41 @@ fn record(path: &Path, budget: &mut u64) -> io::Result<String> {
 }
 
 pub fn trends(dir: &Path) -> io::Result<PathBuf> {
+    render(
+        dir,
+        "trends.html",
+        include_str!("../../../desktop/trends.html"),
+        include_str!("../../../desktop/trends.js"),
+        include_str!("../../../desktop/timeline.js"),
+    )
+}
+
+pub fn review(dir: &Path) -> io::Result<PathBuf> {
+    render(
+        dir,
+        "review.html",
+        include_str!("../../../desktop/review.html"),
+        include_str!("../../../desktop/review.js"),
+        include_str!("../../../desktop/plan.js"),
+    )
+}
+
+fn render(dir: &Path, name: &str, template: &str, model: &str, view: &str) -> io::Result<PathBuf> {
     let list = history(dir)?;
     if list.is_empty() {
         return Err(io::Error::other("저장된 기록이 없습니다"));
     }
     let temp = dir.join(format!(".{}.tmp", uuid()?));
     let mut out = io::BufWriter::new(fs::File::create_new(&temp)?);
-    writeln!(out, "{}", include_str!("../../../desktop/trends.html"))?;
+    writeln!(out, "{template}")?;
     let mut budget = 48 * 1024 * 1024;
     for folder in list {
         let raw = record(&folder.join("snapshot.json"), &mut budget).unwrap_or_default();
         writeln!(out, r#"<script type="application/json">{raw}</script>"#)?;
     }
-    writeln!(
-        out,
-        "<script>\n{}\n{}\n</script>",
-        include_str!("../../../desktop/trends.js"),
-        include_str!("../../../desktop/timeline.js")
-    )?;
+    writeln!(out, "<script>\n{model}\n{view}\n</script>")?;
     out.flush()?;
-    let dest = dir.join("trends.html");
+    let dest = dir.join(name);
     fs::rename(temp, &dest)?;
     Ok(dest)
 }
@@ -66,6 +81,9 @@ fn keep_totals_after_detail_budget() {
     let summary = record(&path, &mut 0).unwrap();
     assert!(summary.contains("\"total\":") && summary.contains("\"summaryOnly\":true"));
     assert!(trends(&dir).unwrap().is_file());
+    let before = fs::read(&path).unwrap();
+    assert!(review(&dir).unwrap().is_file());
+    assert_eq!(fs::read(&path).unwrap(), before);
     fs::write(&path, "</script>").unwrap();
     assert!(record(&path, &mut 100).is_err());
     fs::remove_dir_all(dir).unwrap();

@@ -29,3 +29,7 @@ Some Library locations require macOS consent. Access denials and timeouts remain
 ## Protect trend history
 
 `trends.html` can contain records and diagnostic data from scopes outside the current view. Keep the file private. Opening trends refreshes only the derived report. It leaves snapshots, scan targets and scheduling settings untouched.
+
+## Read-only cleanup review
+
+Keep `review.html` private. It may contain paths and app metadata from multiple snapshots. Review refreshes only the report and leaves source snapshots untouched. Checkboxes change estimates only. The review cannot delete files, move items to Trash, invoke package managers or schedule cleanup. Historical records cannot establish current use or recoverability.

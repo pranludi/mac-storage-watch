@@ -106,6 +106,21 @@ target/release/storage-cli trends --no-open
 
 Scans remain manual. Repeat the same scope on different days to build history. Use `--no-open` to generate the report without launching a browser.
 
+## Phase 4 · Read-only cleanup review
+
+Click **정리 후보 검토** (Cleanup review) and choose a saved snapshot. Use a combined diagnostic for multiple tools or a project scan for one project's build outputs. Opening the review does not rescan the disk.
+
+```sh
+open -n --env MSW_MANUAL_ACTION=review "target/release/Mac Storage Watch.app"
+target/release/storage-cli review
+target/release/storage-cli review --no-open
+```
+
+- Read the rebuild, download and offline-use risks in **후보** (Candidates). Check items manually. Clear search in **선택** (Selected) to see every selection.
+- **보류** (On hold) needs better measurements or ownership evidence. **보호** (Protected) includes models, sessions, virtual disks and backups. Both groups stay out of estimates.
+- **예상 확보 용량** shows a planning range from zero to the selected allocated bytes after removing overlaps. Logical size is separate. Shared blocks, snapshots and cache regeneration affect actual savings.
+- **선택 초기화** (Reset) or switching records clears the selection. There is no command to delete data or run cleanup.
+
 ## Reading the results
 
 - **Unmeasured (미측정)** means the size is unknown. Denied access or a missing required path makes the scan partial.
@@ -118,3 +133,7 @@ Scans remain manual. Repeat the same scope on different days to build history. U
 Help people trace when and why storage use grows, compare changes across devices while sharing minimal information, and make informed decisions about managing their files. Automatic cleanup and remote command execution are outside the current feature set.
 
 [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Security and privacy](SECURITY.md) · [Verification](docs/verification.md)
+
+## Contributing
+
+Open a pull request from a feature branch into `main`. Use synthetic data for examples and test results.
