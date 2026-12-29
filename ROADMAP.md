@@ -1,28 +1,30 @@
-# 개발 로드맵
+# Roadmap
 
-## 1. 한 대의 Mac에서 측정하고 다시 보기 — 진행 중
+**English** · [한국어](ROADMAP.ko.md) · [README](README.md)
 
-- [x] Rust CLI와 macOS 실행기에서 동일한 스캐너 호출
-- [x] 빠른 스캔, 사용자 지정 범위, 제외 경로, 읽기 오류 구분
-- [x] 로컬 스냅샷, 재실행 후 조회, 경로 탐색과 직전 기록 비교
-- [ ] 앱 안에서 진행 상황을 표시하고 실행 중 취소하기
-- [ ] 대규모 트리의 상세 행을 필요할 때 조회하고 Finder에서 확인하기
-- [ ] 탐색 중 경로가 바뀌는 경우와 실제 마운트 경계 검증 확대
+## 1. Measure and revisit storage on one Mac — in progress
 
-완료 기준은 사용자가 직접 시작하고 중단할 수 있으며, 다시 열어도 같은 결과를 확인하고 측정하지 못한 범위를 구분할 수 있는 것입니다.
+- [x] Use the same Rust scanner from the CLI and the macOS launcher.
+- [x] Support quick scans, custom scopes, and exclusions, and distinguish read errors.
+- [x] Save local snapshots, reopen them after a restart, explore paths, and compare consecutive records.
+- [ ] Show progress and allow cancellation in the app.
+- [ ] Load details for large directory trees on demand and reveal items in Finder.
+- [ ] Expand tests for paths that change during traversal and for real mount boundaries.
 
-## 2. 용량을 차지하는 원인 설명
+This phase is complete when users can start and stop scans, reopen consistent results, and identify which paths could not be measured.
 
-앱 설치 정보와 관련 데이터, 개발 도구, 빌드 캐시, 로컬 모델을 구분합니다. 설치 여부와 경로 이름만으로 삭제 가능하다고 판단하지 않습니다. 각 후보의 근거와 불확실성을 함께 표시합니다.
+## 2. Explain what takes up space
 
-## 3. 장기 변화와 선택적 기기 간 비교
+Distinguish installed apps and their associated data, developer tools, build caches, and local models. Show the evidence and uncertainty for each candidate. An app's installation status and a folder name alone cannot establish that data is safe to remove.
 
-일별·주별·월별 추세와 증가 상위 항목을 제공합니다. 누락된 날과 측정 범위가 달라진 날을 구분합니다. 예약 실행과 요약 공유는 사용자가 선택한 경우에만 동작하도록 설계합니다. 파일 경로와 원본 데이터는 기본 공유 대상에서 제외합니다.
+## 3. Track long-term changes and optionally compare devices
 
-## 4. 검토 가능한 관리 계획
+Show daily, weekly, and monthly trends and the largest increases. Distinguish missing observations from changes in scan scope. Scheduling and summary sharing will require explicit opt-in. Default summaries will exclude file paths and raw data.
 
-보호해야 할 데이터, 예상 효과와 위험을 먼저 보여주는 검토 화면을 목표로 합니다. 실제 변경 기능은 별도 안전성 검증과 명시적 승인 절차가 마련된 뒤 판단합니다.
+## 4. Review proposed actions
 
-## 5. 플랫폼 확장
+Show protected data, estimated benefits, and risks before users decide what to do. Any feature that changes files will require separate safety testing and an explicit approval process.
 
-공통 측정 모델을 재사용해 화면 없이 실행할 수 있는 Linux 수집기를 검토합니다. macOS 전용 기능과 플랫폼별 측정 방식의 차이를 분리하고 호환성을 검증한 뒤 지원 범위를 공개합니다. 현재 지원 대상은 macOS입니다.
+## 5. Explore other platforms
+
+Evaluate a headless Linux collector that reuses the common measurement model. Isolate macOS-specific behavior, account for platform differences, and verify compatibility before announcing support. The current target is macOS.

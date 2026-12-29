@@ -1,13 +1,15 @@
-# 보안과 개인정보
+# Security and privacy
 
-스캔은 현재 사용자의 권한으로 파일 메타데이터를 조회합니다. 스캔 대상의 내용을 읽거나 변경하지 않습니다. 기록과 보고서는 앱 전용 로컬 폴더에 씁니다. 권한 상승, 네트워크 전송, 자동 삭제 또는 예약 등록 기능은 없습니다.
+**English** · [한국어](SECURITY.ko.md) · [README](README.md)
 
-## 로컬 기록
+The scanner reads file metadata with the current user's permissions. It leaves file contents unread and unchanged. It writes snapshots and reports to a dedicated local folder. The app does not elevate privileges, transmit data over the network, delete files automatically, or register scheduled jobs.
 
-스냅샷에는 홈 기준 경로, 임의로 생성한 장치 ID, 측정 시각과 볼륨 정보가 포함됩니다. HTML에는 과거 기록도 포함될 수 있습니다. 기록은 자동 만료되지 않습니다. 저장 폴더를 공유하거나 외부에서 받은 파일을 이 폴더에 넣지 마세요. 공개 이슈에는 임시 폴더에서 재현한 예제만 사용하세요.
+## Local records
 
-## 탐색 범위
+Snapshots contain home-relative paths, a randomly generated device ID, a timestamp, and volume information. HTML reports can include earlier records. Records do not expire automatically. Keep the storage folder private and avoid placing files from other sources in it. Use examples reproduced in a temporary directory when filing public issues.
 
-심볼릭 링크와 다른 장치 번호의 경로, macOS에서 미다운로드로 표시된 항목은 건너뜁니다. 기본 제외 목록은 CLI의 doctor에서 확인할 수 있습니다. 모든 파일 제공자와 별도 동기화 폴더를 감지하지는 못합니다. 필요하면 제외 경로를 지정하세요.
+## Scan boundaries
 
-경로 검사와 열기는 완전히 원자적이지 않습니다. 폴더의 장치 번호와 inode를 다시 확인하지만, 신뢰할 수 없는 프로세스가 동시에 경로를 교체하는 위치에는 사용하지 마세요. 권한 거부는 미측정으로 남습니다. 터미널과 앱에 적용되는 macOS 권한이 다를 수 있습니다.
+The scanner skips symbolic links, paths on a different device number, and items macOS marks as unavailable locally. Run `storage-cli doctor` to inspect the default exclusions. Detection cannot cover every file provider or custom sync folder. Specify extra exclusions where needed.
+
+Checking a path and opening it are separate operations. The scanner rechecks directory device and inode numbers, but an untrusted process could still swap paths during a scan. Avoid scanning directories where this could happen. Access denials leave sizes unknown. Terminal and the desktop app may have different macOS permissions.

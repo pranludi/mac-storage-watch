@@ -1,0 +1,79 @@
+# Mac Storage Watch
+
+[English](README.md) · **한국어**
+
+Mac의 저장 공간이 어디에 쓰이고, 지난번 확인한 뒤 무엇이 늘었는지 살펴보는 로컬 도구입니다. Rust로 파일 메타데이터를 집계하고, 터미널이나 macOS 앱에서 실행해 브라우저로 결과를 봅니다.
+
+**현재 단계는 수동 스캔과 로컬 기록입니다.** 검사 대상의 파일을 수정하거나 삭제하지 않습니다. 스캔 결과는 이 Mac에만 저장합니다. 별도 서버, 계정, 외부 Rust 패키지, npm 설치가 필요하지 않습니다.
+
+## 출발점
+
+빌드 캐시와 개발 도구가 커졌을 때 디스크의 남은 용량만으로는 어느 폴더를 먼저 확인해야 할지 알기 어렵습니다. 이 프로젝트는 한 폴더를 직접 재고, 할당량과 논리 크기를 구분하고, 같은 범위의 두 기록을 비교하는 데서 시작했습니다.
+
+예를 들어 아래에서 프로젝트에 맞는 명령 하나를 골라 빌드 전후에 실행하면 산출물이 차지하는 공간의 변화를 확인할 수 있습니다. 먼저 아래 시작하기 절차로 도구를 빌드하고 경로는 자신의 홈 디렉터리를 기준으로 바꾸세요.
+
+```sh
+target/release/storage-cli watch Projects/example/target
+target/release/storage-cli watch Projects/example/node_modules
+```
+
+증감은 직전 기록과 범위가 같을 때만 계산합니다. 같은 폴더의 변화를 보려면 해당 폴더를 연속으로 측정하세요.
+
+## 시작하기
+
+앱과 보고서의 화면 언어는 현재 한국어입니다.
+
+Apple Silicon macOS에서 개발하고 검증하고 있습니다. Rust stable과 macOS Command Line Tools가 필요합니다. 앱 빌드에는 macOS 내장 AppleScript 컴파일러와 서명 도구를 사용합니다.
+
+```sh
+git clone https://github.com/pranludi/mac-storage-watch.git
+cd mac-storage-watch
+./desktop/build.sh
+open "target/release/Mac Storage Watch.app"
+```
+
+1. 앱에서 **빠른 스캔** 또는 **홈 아래 폴더 지정**을 선택합니다. 홈 전체 심층 스캔은 추가 확인 후 시작합니다.
+2. 기본 브라우저에 열린 로컬 보고서에서 할당량, 논리 크기, 파일 수와 오류를 확인합니다.
+3. 경로를 눌러 하위 폴더를 탐색합니다. 검색, 최소 크기, 정렬, 할당량과 논리 크기 전환을 지원합니다.
+4. 이전 결과는 앱의 **최근 보고서 열기** 또는 CLI 기록 번호로 다시 엽니다.
+
+앱은 로컬 임시 서명으로 빌드합니다. 공증된 설치 파일은 제공하지 않습니다. 명령 한 번으로 앱의 빠른 스캔을 직접 실행하려면 아래와 같이 호출합니다. 환경 변수는 해당 실행에만 전달합니다.
+
+```sh
+open -n --env MSW_MANUAL_ACTION=quick "target/release/Mac Storage Watch.app"
+```
+
+## CLI
+
+```sh
+cargo build --release --offline --locked -p storage-cli
+target/release/storage-cli doctor
+target/release/storage-cli scan quick
+target/release/storage-cli watch .cargo/registry
+target/release/storage-cli scan Projects/example Projects/example/target
+target/release/storage-cli status
+target/release/storage-cli report 0
+```
+
+| 명령 | 동작 |
+| --- | --- |
+| `doctor` | 기본 범위, 제외 목록, 홈 볼륨과 저장 위치 확인 |
+| `scan [범위] [제외 경로 ...]` | 파일을 변경하지 않고 측정한 뒤 기록과 HTML 생성 |
+| `watch [범위] [제외 경로 ...]` | 한 번 스캔하고 결과를 브라우저에서 열기 |
+| `status` | 최근 순으로 로컬 기록 번호 조회 |
+| `report [번호]` | 저장된 기록 열기. 기본값은 가장 최근인 0 |
+
+`quick`은 Cargo 캐시, Rust 툴체인, npm 캐시 및 Xcode DerivedData를 확인합니다. `home`은 홈 전체를 탐색합니다. 그 외에는 홈 기준 상대 경로를 지정합니다. CLI 스캔 중에는 Ctrl+C로 취소할 수 있습니다.
+
+## 읽을 때 주의할 점
+
+- **미측정**은 0바이트와 다릅니다. 경로 부재나 접근 거부가 있으면 부분 결과로 표시합니다.
+- **할당량**은 파일시스템이 보고한 블록 기반 추정치입니다. APFS의 복제, 공유 블록과 스냅샷 때문에 실제 회수 가능량과 다를 수 있습니다.
+- **목록 생략**은 측정한 항목의 세부 행을 저장하지 않았다는 뜻입니다. 합계에는 반영됩니다. 특정 폴더를 다시 스캔하면 더 자세히 볼 수 있습니다.
+- **개인정보**가 포함될 수 있는 JSON과 HTML은 `~/Library/Application Support/MacStorageWatch-Rust/`에 저장합니다. 원본 보고서와 화면 캡처를 공개 이슈에 첨부하지 마세요.
+
+## 최종 목표
+
+저장 공간이 늘어난 시점과 원인을 장기간 추적하고, 여러 기기의 변화를 최소한의 정보로 비교하며, 사용자가 근거를 보고 안전하게 관리할 수 있도록 하는 것이 목표입니다. 자동 정리나 원격 명령 실행은 현재 제공하지 않습니다.
+
+[개발 단계와 완료 기준](ROADMAP.ko.md) · [구현 구조](ARCHITECTURE.ko.md) · [보안과 개인정보](SECURITY.ko.md) · [검증 방법](docs/verification.ko.md)

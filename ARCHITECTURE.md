@@ -1,14 +1,22 @@
-# Phase 1 구조
-Cargo workspace는 내부 패키지만 참조한다. Rust 표준 라이브러리와 macOS 내장 도구만 사용한다.
+# Phase 1 architecture
 
-- storage-core는 할당량, 논리 크기, 경로별 오류와 비교 조건을 정의한다.
-- storage-platform은 홈, 제외 목록, 파일 플래그, 볼륨(df -kP)과 파일 잠금을 맡는다.
-- storage-scan은 단일 작업자로 정렬된 경로를 순회한다. 크기는 전체 하위 트리에서 계산한다. 루트 아래 두 단계는 항상 기록하고 그 아래에서는 초기 5천 행 이후 디렉터리, 큰 파일과 오류를 우선한다. 3만 행 이후에는 상위 경로와 필수 행만 유지한다. st_blocks × 512와 st_size를 분리하고 같은 장치의 하드링크는 처음 한 번만 집계한다.
-- storage-store는 uuidgen으로 장치와 실행을 구분한다. 소유자 전용 디렉터리 아래에서 임시 폴더를 완성한 후 이름을 변경한다. 중단된 숨김 폴더는 이력에서 제외하며 자동 삭제하지 않는다.
-- storage-cli는 수동 실행과 이력 조회를 제공한다. desktop은 AppleScript 실행기와 로컬 HTML 보고서로 구성된다. 보고서는 외부 URL을 요청하지 않는다.
-- storage-transport는 향후 요약 전송을 위한 인터페이스다. 실제 연결은 없다. Linux 버전은 macOS 경로, uuidgen, 볼륨 및 파일 플래그 처리를 분리한 뒤 검증해야 한다.
+**English** · [한국어](ARCHITECTURE.ko.md) · [README](README.md)
 
-## 로컬 JSON
-snapshot.json의 schema 1은 내부 전용이며 외부 교환용 형식이 아니다. at은 Unix 밀리초, volume은 홈 볼륨의 전체 및 사용 가능 바이트다. total과 rows 항목은 [홈 상대 경로, 할당 바이트, 논리 바이트, 파일 수, 오류 수, 제외 수, 디렉터리 여부, 선택적 사유]다. 미측정 수치는 null이다. 상위 집계에 하위 행을 다시 더하지 않는다. 직전 기록과 범위, 방식, 장치, 제외 수가 같고 두 기록 모두 오류가 없을 때만 증감을 표시한다. 제외 항목의 개별 동일성은 보장하지 않는다.
+The Cargo workspace depends only on its own crates. It uses the Rust standard library and tools included with macOS.
 
-omitted는 세부 행을 생략한 항목 수다. 보고서는 선택한 기록과 그보다 오래된 기록을 합해 최대 12건을 포함한다. 첫 기록은 항상 포함하고 이후에는 누적 JSON 크기가 24 MiB를 넘기 전에 멈춘다. 이력 원본에는 영향을 주지 않는다.
+- `storage-core` defines allocated space, logical size, path errors, and comparison rules.
+- `storage-platform` handles the home directory, exclusions, file flags, volume statistics from `df -kP`, and file locking.
+- `storage-scan` walks sorted paths with a single worker. It computes totals across the entire subtree. It keeps the first two levels below each root. For deeper entries, after 5,000 rows it prioritizes directories, large files, and errors. After 30,000 rows it retains only required rows and ancestors. It measures allocated bytes with `st_blocks × 512` and logical bytes with `st_size`. It counts hard links to the same inode on the same device once.
+- `storage-store` uses `uuidgen` for device and scan IDs. It completes a temporary directory under an owner-only folder before renaming it. Interrupted scans leave hidden directories that history ignores and the app retains.
+- `storage-cli` runs manual scans and retrieves history. `desktop` contains the AppleScript launcher and local HTML report. The report makes no external requests.
+- `storage-transport` defines an interface for future summary transfers. There is no active connection. Linux support will require isolating and testing platform paths, UUID generation, volume measurements, and file flags.
+
+## Local JSON format
+
+Schema 1 of `snapshot.json` is for local use. The `at` field holds Unix time in milliseconds. The `volume` array holds total and available bytes on the home volume.
+
+The `total` array and each entry in `rows` use the same field order. The fields are home-relative path, allocated bytes, logical bytes, file count, error count, skipped count, directory flag, and optional reason. Unknown measurements use `null`. Parent totals already include their children.
+
+The report shows a change only when consecutive scans have matching scopes, methods, devices, and skipped counts, and both have measured totals and no errors. Equal skipped counts do not guarantee that the same entries were skipped.
+
+The `omitted` field counts entries whose detail rows were left out. A report includes the selected record and up to 11 older records. It always includes the selected record and stops before another record would push the combined JSON above 24 MiB. This limit leaves the original history intact.
