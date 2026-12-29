@@ -6,11 +6,50 @@ Mac의 저장 공간이 어디에 쓰이고, 지난번 확인한 뒤 무엇이 �
 
 **현재 단계는 수동 스캔과 로컬 기록입니다.** 검사 대상의 파일을 수정하거나 삭제하지 않습니다. 스캔 결과는 이 Mac에만 저장합니다. 별도 서버, 계정, 외부 Rust 패키지, npm 설치가 필요하지 않습니다.
 
+## 다운로드 및 첫 실행
+
+**[Mac Storage Watch v0.4.0 다운로드](https://github.com/pranludi/mac-storage-watch/releases/download/v0.4.0/Mac-Storage-Watch-v0.4.0-arm64.zip)** · Apple Silicon(M 시리즈) · macOS 13 이상
+
+1. ZIP 파일을 다운로드합니다. 별도 개발 도구는 필요 없습니다.
+2. 압축을 풀고 **Mac Storage Watch.app**을 **응용 프로그램** 폴더로 옮긴 뒤 더블클릭합니다.
+3. 앱이 열리면 **빠른 스캔 → 스캔 시작 → 보고서 열기**를 선택합니다.
+
+<details>
+<summary><strong>macOS에서 앱을 열지 못하게 할 때 · 스크린샷 4장 보기</strong></summary>
+
+v0.4.0은 임시 서명한 빌드로 Apple 공증을 받지 않았습니다. 공식 배포본이 맞고 출처를 신뢰할 때만 진행하세요. 악성 코드가 감지됐거나 파일이 손상됐다는 경고가 나오면 열지 마세요.
+
+**1. 첫 경고에서 ‘완료’를 누릅니다.**
+
+![Apple이 앱의 안전성을 확인할 수 없다는 첫 경고와 하단의 완료 버튼](docs/first-launch/blocked.png)
+
+다운로드한 ZIP이 그대로 있다면 터미널에서 아래 명령을 실행해 [공식 SHA-256 값](https://github.com/pranludi/mac-storage-watch/releases/download/v0.4.0/SHA256SUMS.txt)과 대조하세요. 값이 다르면 중단하세요.
+
+```sh
+shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.4.0-arm64.zip
+```
+
+**2. 시스템 설정 → 개인정보 보호 및 보안 → 보안**에서 Mac Storage Watch 옆의 **그래도 열기**를 누릅니다. 위쪽의 앱 허용 범위는 그대로 두세요.
+
+![보안 영역에서 차단된 Mac Storage Watch 옆의 그래도 열기 버튼](docs/first-launch/privacy-security.png)
+
+**3. 확인 창**에서 앱 이름을 다시 확인하고 **그래도 열기**를 누릅니다.
+
+![Mac Storage Watch를 열지 묻는 확인 창 가운데 그래도 열기 버튼](docs/first-launch/confirm.png)
+
+**4. macOS가 인증을 요청하면** Touch ID를 사용하거나 **암호 사용…**을 눌러 시스템 창에서 관리자 인증을 마칩니다.
+
+![Touch ID 또는 관리자 암호를 요청하는 macOS 인증 창](docs/first-launch/authenticate.png)
+
+macOS 버전에 따라 문구와 인증 순서가 달라질 수 있습니다. [Apple의 앱 열기 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
+
+</details>
+
 ## 출발점
 
 빌드 캐시와 개발 도구가 커졌을 때 디스크의 남은 용량만으로는 어느 폴더를 먼저 확인해야 할지 알기 어렵습니다. 이 프로젝트는 한 폴더를 직접 재고, 할당량과 논리 크기를 구분하고, 같은 범위의 두 기록을 비교하는 데서 시작했습니다.
 
-예를 들어 아래에서 프로젝트에 맞는 명령 하나를 골라 빌드 전후에 실행하면 산출물이 차지하는 공간의 변화를 확인할 수 있습니다. 먼저 아래 시작하기 절차로 도구를 빌드하고 경로는 자신의 홈 디렉터리를 기준으로 바꾸세요.
+예를 들어 아래에서 프로젝트에 맞는 명령 하나를 골라 빌드 전후에 실행하면 산출물이 차지하는 공간의 변화를 확인할 수 있습니다. 먼저 아래 소스 빌드 절차로 도구를 빌드하고 경로는 자신의 홈 디렉터리를 기준으로 바꾸세요.
 
 ```sh
 target/release/storage-cli watch Projects/example/target
@@ -19,7 +58,7 @@ target/release/storage-cli watch Projects/example/node_modules
 
 증감은 직전 기록과 범위가 같을 때만 계산합니다. 같은 폴더의 변화를 보려면 해당 폴더를 연속으로 측정하세요.
 
-## 시작하기
+## 소스에서 빌드하기
 
 앱과 보고서의 화면 언어는 현재 한국어입니다.
 

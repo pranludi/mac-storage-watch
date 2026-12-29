@@ -6,6 +6,45 @@ Mac Storage Watch shows where disk space goes on your Mac and what has grown sin
 
 **The current release supports manual scans and local history.** It reads file metadata and leaves scanned files untouched. Results stay on your Mac. You can build and run it without a server, an account, third-party Rust crates, or npm packages.
 
+## Download and first launch
+
+**[Download Mac Storage Watch v0.4.0](https://github.com/pranludi/mac-storage-watch/releases/download/v0.4.0/Mac-Storage-Watch-v0.4.0-arm64.zip)** · Apple silicon (M series) · macOS 13 or later
+
+1. Download the ZIP. No developer tools are required.
+2. Extract the ZIP, drag **Mac Storage Watch.app** to **Applications**, then double-click it.
+3. Once the app opens, choose **빠른 스캔** (Quick scan) → **스캔 시작** (Start scan) → **보고서 열기** (Open report).
+
+<details>
+<summary><strong>If macOS blocks the first launch · View four screenshots</strong></summary>
+
+Version 0.4.0 is ad hoc signed and has no Apple notarization. Proceed only if you trust the source and have verified the official download. Stop if macOS reports malware or a damaged file. The screenshots show macOS in Korean.
+
+**1. Click Done (완료)** on the initial warning.
+
+![Initial warning that Apple cannot verify the app, with Done at the bottom](docs/first-launch/blocked.png)
+
+If you have the original ZIP, run this command in Terminal and compare the result with the [published SHA-256 checksum](https://github.com/pranludi/mac-storage-watch/releases/download/v0.4.0/SHA256SUMS.txt). Stop if they differ.
+
+```sh
+shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.4.0-arm64.zip
+```
+
+**2. Open System Settings → Privacy & Security → Security.** Click **Open Anyway (그래도 열기)** next to Mac Storage Watch. Leave the general app policy unchanged.
+
+![Security settings with Open Anyway beside the blocked Mac Storage Watch app](docs/first-launch/privacy-security.png)
+
+**3. Check the app name** in the confirmation dialog and click **Open Anyway (그래도 열기)**.
+
+![Confirmation dialog with Open Anyway in the middle](docs/first-launch/confirm.png)
+
+**4. If macOS requests authentication**, use Touch ID or click **Use Password… (암호 사용…)** and authenticate as an administrator in the system dialog.
+
+![macOS prompt offering Touch ID or an administrator password](docs/first-launch/authenticate.png)
+
+Wording and prompt order can vary by macOS version. See [Apple’s guide to opening apps](https://support.apple.com/en-us/102445).
+
+</details>
+
 ## Why this project exists
 
 Free space alone tells you little about which build cache or developer tool has grown. The project started with three tasks. Measure one folder, distinguish allocated space from logical size, and compare two scans of the same scope.
@@ -19,7 +58,7 @@ target/release/storage-cli watch Projects/example/node_modules
 
 The report compares consecutive records. Scan the same folder twice in a row to see how its size changed.
 
-## Getting started
+## Build from source
 
 Development and testing currently use macOS on Apple silicon. Install stable Rust and the macOS Command Line Tools before building. The app targets macOS 13 or later and uses the Swift compiler, AppKit, and local signing tools.
 
