@@ -122,6 +122,24 @@ pub(super) fn write(
             f.nested
         )?;
     }
+    write!(data, "],\"archives\":[")?;
+    let mut first = true;
+    for (root, files) in &d.archives {
+        if !d
+            .findings
+            .iter()
+            .any(|f| f.path == *root && f.status == "개발·AI" && f.errors == 0 && f.skipped == 0)
+        {
+            continue;
+        }
+        for (allocated, path) in files {
+            if !first {
+                write!(data, ",")?;
+            }
+            first = false;
+            write!(data, "[{},{},{}]", js(root), js(path), allocated)?;
+        }
+    }
     write!(data, "]}}")
 }
 

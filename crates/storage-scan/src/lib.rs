@@ -116,6 +116,12 @@ impl Walker<'_> {
             }),
             ..Default::default()
         };
+        if m.is_file()
+            && m.nlink() == 1
+            && let Some(d) = &mut self.scan.diagnosis
+        {
+            diagnose::archive(d, &row.path, m.blocks() * 512);
+        }
         if m.is_dir() {
             let entries = if self.scan.diagnosis.is_some() {
                 self.reader.open(&full, || {

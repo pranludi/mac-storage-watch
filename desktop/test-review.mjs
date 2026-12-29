@@ -6,7 +6,7 @@ import {join,resolve} from 'node:path'
 import {runInNewContext} from 'node:vm'
 
 const src=readFileSync(new URL('./review.js',import.meta.url),'utf8')
-const {reviewItems,estimate}=runInNewContext(src+'\n;({reviewItems,estimate})')
+const {reviewItems,estimate,reviewPrompt}=runInNewContext(src+'\n;({reviewItems,estimate,reviewPrompt})')
 const cache={path:'.gradle/caches',allocated:1024,logical:8192,errors:0,skipped:0,status:'개발·AI'}
 const app={...cache,path:'Library/Caches/org.example.app',status:'설치 앱 일치',category:'앱 캐시'}
 const sample={schema:1,at:1,scope:'diagnose',rows:[],total:['',1024,8192,1,1,2],
@@ -33,6 +33,11 @@ assert.equal(totals.logical,16384)
 assert.equal(totals.overlap,2)
 assert.equal(estimate([classify({...cache,skipped:1})],new Set([cache.path])).allocated,0)
 
+const prompt=reviewPrompt(reviewItems(sample),new Set([cache.path,app.path]))
+assert.match(prompt,/Gradle/)
+assert.doesNotMatch(prompt,/org.example|Library|\.gradle|\//)
+assert.equal(reviewPrompt(reviewItems(sample),new Set()),'')
+sample.diagnosis.archives=[[cache.path,'.gradle/caches/example.jar',1024]]
 const home=mkdtempSync(resolve('target/review-'))
 try {
   const dir=join(home,'Library/Application Support/MacStorageWatch-Rust')
@@ -56,10 +61,13 @@ try {
   box.onchange()
   assert.equal(get('range').textContent,'0 B ~ 1 KiB')
   assert.equal(get('logical').textContent,'2 KiB')
+  assert.match(get('prompt').value,/Cargo/)
   get('history').value=1
   get('history').onchange()
   assert.equal(get('range').textContent,'선택 없음')
   assert.equal(get('potential').textContent,'2 KiB')
+  assert.equal(get('prompt').value,'')
+  assert.match(JSON.stringify(get('items').children),/example.jar/)
   get('query').value='Gradle'
   get('query').oninput()
   assert.equal(get('items').children.length,1)

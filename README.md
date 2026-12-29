@@ -160,6 +160,25 @@ target/release/storage-cli review --no-open
 - **예상 확보 용량** shows a planning range from zero to the selected allocated bytes after removing overlaps. Logical size is separate. Shared blocks, snapshots and cache regeneration affect actual savings.
 - **선택 초기화** (Reset) or switching records clears the selection. There is no command to delete data or run cleanup.
 
+### File review and AI assistance
+
+On v0.4.0, open **정리 후보 검토** (Cleanup review) and append only the tool type, approximate allocation and risk to the following prompt. Keep raw reports and paths private.
+
+```text
+Review only the supplied summary. Do not execute commands, access or modify files, or transmit data.
+Classify each item as reviewable, needs verification, or keep. Give reasons and risks in a table.
+Ask about active jobs, offline use and download availability. Suggest tool-managed options.
+Defer uncertain items and omit deletion commands. Allocated size may differ from actual savings.
+Example | Build cache | 500 MiB | Medium
+```
+
+**Added in the source build** · Run a new combined or developer/AI scan and open **정리 후보 검토**.
+
+1. Expand **패키지 파일 검토** to inspect up to 20 of the largest Gradle dependency JARs and 20 Cargo crates.io archives by allocation. Only single-link regular files in caches with no errors or skips qualify. Their sizes already count toward parent totals.
+2. Select candidates, then use **AI 에이전트 검토 요청 → 요청문 전체 선택 → ⌘C** to copy a Korean prompt. It omits paths and filenames. Check whether tool names or sizes are sensitive before sharing. The app makes no AI service calls.
+
+Size and modification time cannot prove a file is unused. Check the owning tool's cache policy before considering any changes to individual dependencies.
+
 ## Reading the results
 
 - **Unmeasured (미측정)** means the size is unknown. Denied access or a missing required path makes the scan partial.
