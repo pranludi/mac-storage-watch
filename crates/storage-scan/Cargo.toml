@@ -1,0 +1,8 @@
+[package]
+name="storage-scan"
+version="0.1.0"
+edition="2024"
+
+[dependencies]
+storage-core={path="../storage-core"}
+storage-platform={path="../storage-platform"}

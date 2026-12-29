@@ -1,0 +1,18 @@
+/target/
+node_modules/
+dist/
+gen/schemas/
+.DS_Store
+*.sqlite*
+*.log
+# Local scan results and private verification artifacts
+snapshot.json
+summary.txt
+device-id
+scan.lock
+/snapshots/
+/reports/
+/local/
+*.app/
+*.dmg
+.env*

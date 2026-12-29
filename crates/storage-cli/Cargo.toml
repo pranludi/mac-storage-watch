@@ -1,0 +1,9 @@
+[package]
+name="storage-cli"
+version="0.1.0"
+edition="2024"
+
+[dependencies]
+storage-scan={path="../storage-scan"}
+storage-platform={path="../storage-platform"}
+storage-store={path="../storage-store"}
