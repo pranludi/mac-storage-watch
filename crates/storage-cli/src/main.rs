@@ -1,6 +1,6 @@
 use std::{env, fs, io, process::Command};
 use storage_platform::{EXCLUDED, QUICK, home, lock};
-use storage_store::{directory, history, report, save};
+use storage_store::{details::Writer, directory, history, report, save_with_details};
 
 fn main() -> io::Result<()> {
     let mut args = env::args().skip(1);
@@ -8,16 +8,59 @@ fn main() -> io::Result<()> {
     let dir = directory(&home);
     let action = args.next().unwrap_or_default();
     match action.as_str() {
-        "scan" | "watch" => {
+        "scan" | "watch" | "desktop" => {
             let scope = args.next().unwrap_or_else(|| "quick".into());
             let _lock = lock(&dir)?;
-            let s = storage_scan::run(&home, &scope, &args.collect::<Vec<_>>(), &|n, ms| {
-                if n.is_multiple_of(25000) {
-                    eprintln!("{n}개 확인 · {ms} ms · Ctrl+C 취소")
+            let desktop = action == "desktop";
+            let control = desktop.then(|| {
+                let (tx, rx) = std::sync::mpsc::channel();
+                std::thread::spawn(move || {
+                    let mut input = String::new();
+                    let _ = io::stdin().read_line(&mut input);
+                    let _ = tx.send(input.trim() == "commit");
+                });
+                rx
+            });
+            let mut pages = Writer::new(&dir)?;
+            let last = std::cell::Cell::new(0);
+            let scan = storage_scan::run_detailed(
+                &home,
+                &scope,
+                &args.collect::<Vec<_>>(),
+                &|n, ms| {
+                    if let Some(rx) = &control {
+                        if !matches!(rx.try_recv(), Err(std::sync::mpsc::TryRecvError::Empty)) {
+                            return false;
+                        }
+                        if n == 1 || n == 1024 || ms >= last.get() + 100 {
+                            println!("progress {n} {ms}");
+                            last.set(ms);
+                        }
+                    } else if n.is_multiple_of(25000) {
+                        eprintln!("{n}개 확인 · {ms} ms · Ctrl+C 취소")
+                    }
+                    true
+                },
+                &mut |depth, r| pages.push(depth, r),
+            );
+            let s = scan?;
+            if let Some(rx) = control {
+                println!("ready {} {}", s.visited, s.elapsed_ms);
+                if rx.recv() != Ok(true) {
+                    return Err(io::Error::other("스캔 취소됨"));
                 }
-                true
-            })?;
-            let dest = save(&dir, &scope, &s)?;
+            }
+            let dest = save_with_details(&dir, &scope, &s, Some(pages))?;
+            if desktop {
+                println!(
+                    "saved {} {} {}",
+                    dest.file_name().unwrap().to_string_lossy(),
+                    s.visited,
+                    s.summary.errors
+                );
+                report(&dir, 0)?;
+                return Ok(());
+            }
             println!("{}", fs::read_to_string(dest.join("summary.txt"))?);
             for r in s.rows.iter().filter(|r| {
                 r.path == scope
@@ -33,8 +76,17 @@ fn main() -> io::Result<()> {
             }
         }
         "status" => {
+            use std::io::Write;
+            let mut out = io::stdout().lock();
             for (i, p) in history(&dir)?.iter().enumerate() {
-                println!("[{i}] {}", fs::read_to_string(p.join("summary.txt"))?)
+                if let Err(error) =
+                    writeln!(out, "[{i}] {}", fs::read_to_string(p.join("summary.txt"))?)
+                {
+                    if error.kind() == io::ErrorKind::BrokenPipe {
+                        break;
+                    }
+                    return Err(error);
+                }
             }
         }
         "report" => {

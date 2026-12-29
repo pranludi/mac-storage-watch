@@ -1,4 +1,5 @@
 //! Versioned, local snapshots. Each directory appears atomically after a complete scan.
+pub mod details;
 use std::{
     fs,
     io::{self, Write},
@@ -70,6 +71,14 @@ fn row(r: &Row) -> String {
     )
 }
 pub fn save(dir: &Path, scope: &str, s: &Scan) -> io::Result<PathBuf> {
+    save_with_details(dir, scope, s, None)
+}
+pub fn save_with_details(
+    dir: &Path,
+    scope: &str,
+    s: &Scan,
+    details: Option<details::Writer>,
+) -> io::Result<PathBuf> {
     let id = uuid()?;
     let dev = device(dir)?;
     let at = SystemTime::now()
@@ -119,6 +128,9 @@ pub fn save(dir: &Path, scope: &str, s: &Scan) -> io::Result<PathBuf> {
         s.elapsed_ms
     );
     fs::write(tmp.join("summary.txt"), summary)?;
+    if let Some(writer) = details {
+        writer.finish(&tmp)?;
+    }
     let dest = dir.join(name);
     fs::rename(tmp, &dest)?;
     Ok(dest)

@@ -2,7 +2,7 @@
 
 **English** · [한국어](README.ko.md)
 
-Mac Storage Watch shows where disk space goes on your Mac and what has grown since the previous scan. Run the macOS app or the Rust CLI, then explore the results in a local browser report.
+Mac Storage Watch shows where disk space goes on your Mac and what has grown since the previous scan. Run the macOS app or the Rust CLI, then explore the results in the native window or a local browser report.
 
 **The current release supports manual scans and local history.** It reads file metadata and leaves scanned files untouched. Results stay on your Mac. You can build and run it without a server, an account, third-party Rust crates, or npm packages.
 
@@ -21,7 +21,7 @@ The report compares consecutive records. Scan the same folder twice in a row to 
 
 ## Getting started
 
-Development and testing currently use macOS on Apple silicon. Install stable Rust and the macOS Command Line Tools before building. The app uses the AppleScript compiler and signing tools included with macOS.
+Development and testing currently use macOS on Apple silicon. Install stable Rust and the macOS Command Line Tools before building. The app targets macOS 13 or later and uses the Swift compiler, AppKit, and local signing tools.
 
 ```sh
 git clone https://github.com/pranludi/mac-storage-watch.git
@@ -32,10 +32,11 @@ open "target/release/Mac Storage Watch.app"
 
 The app and reports currently use Korean labels.
 
-1. Choose **빠른 스캔** (Quick scan) or **홈 아래 폴더 지정** (Specify a folder under your home directory). A full home scan requires an extra confirmation.
-2. In the report that opens in your default browser, review allocated space, logical size, file count, and errors.
-3. Select a path to explore its subfolders. You can search, filter by minimum size, sort, and switch between allocated and logical size.
-4. Choose **최근 보고서 열기** (Open latest report) or pass a record number to the CLI to revisit a scan.
+1. Choose **빠른 스캔** (Quick scan), **폴더 지정** (home-relative folder), or **홈 전체 심층 스캔** (entire home, with confirmation). Enter optional home-relative exclusions and click **스캔 시작** (Start scan).
+2. Watch the actual entry count and elapsed time. The total is unknown during traversal. Click **취소** (Cancel) before saving begins to stop without adding a record. A pending filesystem operation can delay cancellation.
+3. Double-click a folder marked **›** or choose **폴더 열기**. Each page shows up to 100 entries. Use **이전** and **다음**, or enter a page number and click **쪽 이동**. **상위 폴더** returns to the previous directory and page.
+4. Select a measured entry and click **Finder에서 보기** to reveal it in Finder. If the path has changed, rescan. The app never launches the selected file.
+5. **최근 기록** reloads the latest local scan. **보고서 열기** opens the browser summary for search, sorting, size filters, and history. Older scans without a detail file retain their HTML report. Use the CLI to open earlier reports.
 
 The build uses an ad hoc signature for local use. There is no notarized installer. To launch a quick scan directly, run the following command. The environment variable applies only to this launch.
 
@@ -69,8 +70,8 @@ Use `quick` for Cargo caches, Rust toolchains, the npm cache, and Xcode DerivedD
 
 - **Unmeasured (미측정)** means the size is unknown. A missing path or denied access makes the scan partial.
 - **Allocated space (할당량)** is an estimate based on filesystem blocks. APFS clones, shared blocks, and snapshots can affect how much space you could reclaim.
-- **Omitted rows (목록 생략)** still count toward the total. Scan a specific folder again to inspect it in more detail.
-- **Privacy** matters because JSON and HTML files in `~/Library/Application Support/MacStorageWatch-Rust/` may contain sensitive paths. Keep original reports and screenshots out of public issues.
+- **Omitted rows (목록 생략)** in the HTML summary still contribute their measured sizes. Browse the latest scan in the native app for the full list.
+- **Privacy** matters because JSON, HTML, and detail files in `~/Library/Application Support/MacStorageWatch-Rust/` may contain sensitive paths. Keep original reports and screenshots out of public issues.
 
 ## Long-term goal
 

@@ -60,7 +60,9 @@ fn excluded(path: &Path, rules: &[PathBuf]) -> bool {
             .all(|part| parts.next().is_some_and(|v| v.eq_ignore_ascii_case(part)))
     })
 }
+type Sink<'a> = dyn FnMut(usize, &Row) -> io::Result<()> + 'a;
 struct Walker<'a> {
+    sink: &'a mut Sink<'a>,
     home: &'a Path,
     dev: u64,
     exclude: Vec<PathBuf>,
@@ -96,6 +98,7 @@ impl Walker<'_> {
         let mut row = Row {
             path: name,
             directory: m.is_dir(),
+            identity: Some((m.dev(), m.ino())),
             size: Some(Size {
                 allocated: m.blocks() * 512,
                 logical: m.len(),
@@ -114,7 +117,12 @@ impl Walker<'_> {
                 return Ok(unknown(row.path, 1, "탐색 중 경로 변경"));
             }
             let mut paths = Vec::new();
-            for entry in entries {
+            for (i, entry) in entries.enumerate() {
+                if i.is_multiple_of(512)
+                    && !(self.progress)(self.scan.visited, self.start.elapsed().as_millis() as u64)
+                {
+                    return Err(io::Error::other("스캔 취소됨"));
+                }
                 match entry {
                     Ok(e) => paths.push(p.join(e.file_name())),
                     Err(_) => row.errors += 1,
@@ -125,8 +133,9 @@ impl Walker<'_> {
                 let before = self.scan.rows.len();
                 let item = self.visit(&child, depth + 1)?;
                 merge(&mut row, &item);
+                (self.sink)(depth + 1, &item)?;
                 if self.scan.rows.len() > before
-                    || depth < 2
+                    || (depth < 2 && self.scan.rows.len() < 30_000)
                     || self.scan.rows.len() < 30_000
                         && (item.directory
                             || item.errors > 0
@@ -149,6 +158,16 @@ pub fn run(
     exclude: &[String],
     progress: &dyn Fn(u64, u64) -> bool,
 ) -> io::Result<Scan> {
+    run_detailed(home, scope, exclude, progress, &mut |_, _| Ok(()))
+}
+
+pub fn run_detailed(
+    home: &Path,
+    scope: &str,
+    exclude: &[String],
+    progress: &dyn Fn(u64, u64) -> bool,
+    sink: &mut Sink<'_>,
+) -> io::Result<Scan> {
     let mut rules: Vec<_> = EXCLUDED.iter().map(PathBuf::from).collect();
     for p in exclude {
         rules.push(relative(p)?);
@@ -156,6 +175,7 @@ pub fn run(
     rules.sort();
     rules.dedup();
     let mut w = Walker {
+        sink,
         home,
         dev: fs::metadata(home)?.dev(),
         exclude: rules,
@@ -200,6 +220,7 @@ pub fn run(
         if item.path.is_empty() {
             item.path = ".".into();
         }
+        (w.sink)(0, &item)?;
         merge(&mut w.scan.summary, &item);
         w.scan.rows.push(item);
     }

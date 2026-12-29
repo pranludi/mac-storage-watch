@@ -13,3 +13,7 @@ Snapshots contain home-relative paths, a randomly generated device ID, a timesta
 The scanner skips symbolic links, paths on a different device number, and items macOS marks as unavailable locally. Run `storage-cli doctor` to inspect the default exclusions. Detection cannot cover every file provider or custom sync folder. Specify extra exclusions where needed.
 
 Checking a path and opening it are separate operations. The scanner rechecks directory device and inode numbers, but an untrusted process could still swap paths during a scan. Avoid scanning directories where this could happen. Access denials leave sizes unknown. Terminal and the desktop app may have different macOS permissions.
+
+## Finder and detailed history
+
+Treat `details.msw` as private. It contains paths omitted from HTML, device numbers, and inode numbers. Each scan retains its own copy. Before asking Finder to select an entry, the native app checks the home-relative path components, rejects symlinks, other devices and dataless entries, and verifies the final object type and inode. Changes between validation and selection remain possible. Finder may display a preview. Browser reports have no command bridge to the app.

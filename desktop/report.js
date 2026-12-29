@@ -30,7 +30,7 @@ function selectScan(){
  $('files').textContent=f?.toLocaleString()??'—'
  $('delta').textContent=difference(scan,scans[index+1])
  $('state').textContent=(e?'부분 스캔':'스캔 완료')+'　·　'+scan.visited.toLocaleString()+'개 확인　·　'+scan.ms/1000+'초　·　오류 '+e+'　·　건너뜀 '+k
- $('detail').textContent=scan.omitted?'목록에서 생략한 하위 항목 '+scan.omitted.toLocaleString()+'개 · 측정 합계에 반영됨':''
+ $('detail').textContent=scan.omitted?'목록에서 생략한 하위 항목 '+scan.omitted.toLocaleString()+'개 · 측정된 크기는 합계에 포함':''
  $('method').textContent=scan.method
  $('growth').textContent='측정 범위가 같고 오류가 없는 두 기록이 필요합니다.'
  if($('delta').textContent!=='비교 불가'){

@@ -2,7 +2,7 @@
 
 **English** · [한국어](verification.ko.md) · [README](../README.md)
 
-Run these commands from the repository root. Only the JavaScript report test requires Node.js. It uses built-in modules.
+Run these commands from the repository root. The report and detail checks use Node.js built-in modules.
 
 ```sh
 cargo fmt --check
@@ -17,11 +17,19 @@ The Rust tests cover sparse files, hard links, symbolic links, spaces and Unicod
 
 ## Check the desktop app
 
-1. Launch the app and choose **빠른 스캔** (Quick scan). To exercise the same scan from a command, use the manual launch option in the README.
+1. Choose **빠른 스캔** (Quick scan), click **스캔 시작** (Start scan), then **보고서 열기** (Open report) after saving. To exercise the same scan from a command, use the manual launch option in the README.
 2. Confirm that the directory containing the report in your browser matches the latest record ID shown by `storage-cli status`.
 3. Compare the allocated bytes, logical bytes, file count, and errors in the `total` array of `snapshot.json` with the displayed values. Available volume space reflects the time of the scan.
 4. Open at least three directory levels, then use **상위 폴더** (Parent folder) and **전체 보기** (Show all). A missing path should appear as **미측정** (Unmeasured).
 5. Scan the same folder twice in succession and check the change. Changing the scope or encountering errors should disable the comparison.
-6. Close the app, reopen it, and choose **최근 보고서 열기** (Open latest report) to confirm the result persists.
+6. Close the app, reopen it, and choose **최근 기록** (Latest scan) to confirm the result persists.
 
 Keep real paths and measurements out of the repository.
+
+## App integration test
+
+```sh
+./desktop/integration.sh
+```
+
+Run in a logged-in macOS GUI session. A separate test app creates 5,201 fixture files under `target/`. It calls the actual AppKit controller directly with the bundled CLI to check progress, cancellation after at least 1,024 entries, absence of a cancelled record, restart, direct navigation to page 53, previous/next and parent navigation, and rejection of a symlink replacement. Confirm that Finder selects `sample-5200.txt`. The detail verifier reads the entire test index file into memory and checks page sizes and totals.

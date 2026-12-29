@@ -7,8 +7,8 @@
 - [x] Use the same Rust scanner from the CLI and the macOS launcher.
 - [x] Support quick scans, custom scopes, and exclusions, and distinguish read errors.
 - [x] Save local snapshots, reopen them after a restart, explore paths, and compare consecutive records.
-- [ ] Show progress and allow cancellation in the app.
-- [ ] Load details for large directory trees on demand and reveal items in Finder.
+- [x] Show progress and allow cancellation in the app.
+- [x] Load details for large directory trees on demand and reveal items in Finder.
 - [ ] Expand tests for paths that change during traversal and for real mount boundaries.
 
 This phase is complete when users can start and stop scans, reopen consistent results, and identify which paths could not be measured.

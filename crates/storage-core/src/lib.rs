@@ -18,6 +18,7 @@ pub struct Row {
     pub errors: u64,
     pub skipped: u64,
     pub directory: bool,
+    pub identity: Option<(u64, u64)>,
     pub reason: Option<&'static str>,
 }
 #[derive(Debug, Default)]

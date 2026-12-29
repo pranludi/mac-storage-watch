@@ -16,3 +16,5 @@ scan.lock
 *.app/
 *.dmg
 .env*
+details.msw
+*.pages
