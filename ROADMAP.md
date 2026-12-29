@@ -33,7 +33,10 @@ All current analysis runs locally on demand.
 
 ## 4. Review proposed actions
 
-Show protected data, estimated benefits, and risks before users decide what to do. Any feature that changes files will require separate safety testing and an explicit approval process.
+- [x] Separate review candidates, items on hold and protected data with reasons.
+- [x] Deduplicate selections and show the estimated range and logical size.
+
+This phase is read-only. Any future file changes require separate safety testing and explicit approval.
 
 ## 5. Explore other platforms
 
