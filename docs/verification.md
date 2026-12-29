@@ -33,3 +33,12 @@ Keep real paths and measurements out of the repository.
 ```
 
 Run in a logged-in macOS GUI session. A separate test app creates 5,201 fixture files under `target/`. It calls the actual AppKit controller directly with the bundled CLI to check progress, cancellation after at least 1,024 entries, absence of a cancelled record, restart, direct navigation to page 53, previous/next and parent navigation, and rejection of a symlink replacement. Confirm that Finder selects `sample-5200.txt`. The detail verifier reads the entire test index file into memory and checks page sizes and totals.
+
+## Check read-only diagnostics
+
+1. Run **통합 진단**. Compare the installation count with `diagnosis.apps` in the latest snapshot. Check that an incomplete inventory suppresses missing-ID comparisons.
+2. Choose **설치 목록** and open an ID match. Verify the count against the exact ID, including when another ID shares its prefix. Inspect **미확인 후보** for evidence and a warning about uncertainty.
+3. Filter **개발·AI**, search for a tool, and clear the search. Check paging beyond 25 results. Compare allocated and logical sizes separately. Keep nested entries and Docker daemon totals out of the sum.
+4. Run **프로젝트 빌드** on a test project with files in `target`, `node_modules`, and `src`. Only the first two directories should appear. Confirm the original files remain unchanged.
+
+Use synthetic data for published tests. The report tests cover literal markup in app names, filtering, paging, and exact ID links. Rust tests cover ambiguous IDs, helpers, protected locations, scope overlap, and rejection of nonlocal Docker endpoints.

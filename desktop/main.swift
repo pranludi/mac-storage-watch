@@ -17,7 +17,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
   let scope = NSPopUpButton()
   let custom = NSTextField(string: "")
   let exclusions = NSTextField(string: "")
-  let status = NSTextField(labelWithString: "스캔할 범위를 선택하세요. 파일 내용은 읽지 않습니다.")
+  let status = NSTextField(labelWithString: "스캔할 범위를 선택하세요. 진단은 앱 메타데이터와 저장 공간을 확인합니다.")
   let location = NSTextField(labelWithString: "스캔 루트")
   let pagination = NSTextField(labelWithString: "")
   let spinner = NSProgressIndicator()
@@ -65,7 +65,9 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
       edit.submenu?.addItem(withTitle: name, action: Selector(action), keyEquivalent: key)
     }
     NSApp.mainMenu = main
-    scope.addItems(withTitles: ["빠른 스캔", "폴더 지정", "홈 전체 심층 스캔"])
+    scope.addItems(withTitles: [
+      "빠른 스캔", "폴더 지정", "홈 전체 심층 스캔", "통합 진단", "앱 잔여물", "개발·AI", "프로젝트 빌드", "앱 컨테이너",
+    ])
     scope.target = self
     scope.action = #selector(scopeChanged)
     custom.placeholderString = "홈 상대 경로"
@@ -141,7 +143,10 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
     #if INTEGRATION
       DispatchQueue.main.async { Integration.begin(self, home) }
     #else
-      if ProcessInfo.processInfo.environment["MSW_MANUAL_ACTION"] == "quick" {
+      if let action = ProcessInfo.processInfo.environment["MSW_MANUAL_ACTION"],
+        let choice = ["quick": 0, "diagnose": 3, "apps": 4, "dev-ai": 5][action]
+      {
+        scope.selectItem(at: choice)
         autoReport = true
         scan()
       }
@@ -153,7 +158,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
   func refresh() {
     let idle = process == nil
     for c in [start, latest, scope, exclusions] as [NSControl] { c.isEnabled = idle }
-    custom.isEnabled = idle && scope.indexOfSelectedItem == 1
+    custom.isEnabled = idle && [1, 6].contains(scope.indexOfSelectedItem)
     cancel.isEnabled = input != nil && !cancelling
     browser.isEnabled = idle && record != nil
     up.isEnabled = idle && trail.count > 1
@@ -168,13 +173,19 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
   @objc func scan() {
     guard process == nil else { return }
     var root = "quick"
-    if scope.indexOfSelectedItem == 1 {
+    let choice = scope.indexOfSelectedItem
+    if choice == 1 || choice == 6 {
       root = custom.stringValue
-      guard !["", "home", "quick"].contains(root) else {
+      guard !["", "home", "quick", "diagnose", "apps", "dev-ai", "containers"].contains(root),
+        !root.hasPrefix("project:")
+      else {
         status.stringValue = "홈 기준 상대 경로를 입력하세요."
         return
       }
-    } else if scope.indexOfSelectedItem == 2 {
+      if choice == 6 { root = "project:" + root }
+    } else if choice >= 3 {
+      root = [3: "diagnose", 4: "apps", 5: "dev-ai", 7: "containers"][choice] ?? "quick"
+    } else if choice == 2 {
       let alert = NSAlert()
       alert.messageText = "홈 전체를 스캔하시겠습니까?"
       alert.informativeText = "시간이 오래 걸리거나 접근 권한을 요청할 수 있습니다."
@@ -183,6 +194,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
       guard alert.runModal() == .alertSecondButtonReturn else { return }
       root = "home"
     }
+    autoReport = autoReport || choice >= 3
     let job = Process()
     let output = Pipe()
     let control = Pipe()
@@ -237,7 +249,8 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
     if parts.count == 3, ["progress", "ready"].contains(parts[0]), let n = Int(parts[1]),
       let ms = Double(parts[2])
     {
-      status.stringValue = n.formatted() + "개 확인  ·  " + String(format: "%.1f초", ms / 1000)
+      status.stringValue =
+        (n == 0 ? "진단 준비 중" : n.formatted() + "개 확인") + "  ·  " + String(format: "%.1f초", ms / 1000)
       #if INTEGRATION
         if parts[0] == "progress" { Integration.progress(self, n) }
       #endif

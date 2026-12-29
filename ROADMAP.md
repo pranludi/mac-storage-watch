@@ -15,7 +15,12 @@ This phase is complete when users can start and stop scans, reopen consistent re
 
 ## 2. Explain what takes up space
 
-Distinguish installed apps and their associated data, developer tools, build caches, and local models. Show the evidence and uncertainty for each candidate. An app's installation status and a folder name alone cannot establish that data is safe to remove.
+- [x] Link installed apps to local data by bundle ID and show uncertain matches separately.
+- [x] Explain developer and AI storage by tool, project output, and model directory.
+- [x] Compare complete inventories and keep protected and unreadable paths visible.
+- [ ] Investigate additional evidence for shared components and apps installed outside standard folders.
+
+All diagnostics are read-only. Path matches cannot establish recent use or safe removal.
 
 ## 3. Track long-term changes and optionally compare devices
 

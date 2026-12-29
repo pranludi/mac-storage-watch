@@ -81,3 +81,24 @@ fn nested_rows_exclusion_and_missing_reason() {
     assert_eq!(missing.rows[0].reason, Some("경로 없음"));
     fs::remove_dir_all(d).unwrap();
 }
+
+#[test]
+fn selected_project_and_model_exclusions() {
+    let d = fixture();
+    fs::create_dir_all(d.join("project 1/target")).unwrap();
+    fs::write(d.join("project 1/target/item"), b"test").unwrap();
+    fs::write(d.join("project 1/other"), b"unknown").unwrap();
+    let s = run(&d, "project:project 1", &[], &|_, _| true).unwrap();
+    assert_eq!(s.summary.size.unwrap().files, 1);
+    let items = s.diagnosis.unwrap().findings;
+    assert_eq!(items.len(), 2);
+    assert_eq!(items[0].status, "개발·AI");
+    assert!(items[1].size.is_none());
+    fs::create_dir_all(d.join(".lmstudio/models")).unwrap();
+    fs::write(d.join(".lmstudio/models/model"), b"test").unwrap();
+    let s = run(&d, "dev-ai", &[".lmstudio".into()], &|_, _| true).unwrap();
+    let findings = s.diagnosis.unwrap().findings;
+    assert!(findings.iter().all(|f| f.size.is_none()));
+    assert!(findings.iter().any(|f| f.evidence == "제외 경로"));
+    fs::remove_dir_all(d).unwrap();
+}

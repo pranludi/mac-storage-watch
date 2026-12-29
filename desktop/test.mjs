@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import assert from 'node:assert/strict'
-const src=readFileSync(new URL('./report.js',import.meta.url),'utf8')
+const src=['diagnosis','report'].map(name=>readFileSync(new URL('./'+name+'.js',import.meta.url),'utf8')).join('\n')
 const rows=[['a',100,1,1,0,0,true],['a/<img>',100,1,1,0,0,false],['missing',null,null,null,1,0,false]]
 const sample={rows,scope:'a',method:'v1',device:'x',total:['',100,1,1,0,0],visited:3,ms:2,at:1}
 const scans=process.argv[2]?JSON.parse(readFileSync(process.argv[2],'utf8').split('type="application/json">')[1].split('</script>')[0]):[sample,sample]
@@ -46,3 +46,30 @@ if(!process.argv[2]){
  get('sort').onclick()
  assert.equal(get('rows').list[0].list[0].textContent,'missing')
 }
+
+const unsafeName='</script><img src=x>'
+const diagnosis={
+ inventory:true,inventoryErrors:0,apps:[{name:unsafeName,id:'org.example.a',version:'1',path:'Example.app'}],
+ findings:Array.from({length:26},(_,i)=>({
+  path:'test/'+i, status:i?'개발·AI':'설치 앱 일치',key:'org.example.a',category:'테스트',allocated:i,logical:i,
+  errors:0,skipped:0,evidence:'fixture',advice:'보존',protection:'테스트',confidence:'낮음'
+ }))
+}
+assert.equal(ctx.diagnosticRows(diagnosis,'inventory','example').length,1)
+assert.equal(ctx.diagnosticRows(diagnosis,'개발·AI','').length,25)
+assert.equal(ctx.diagnosticRows(diagnosis,'all','')[0].allocated,25)
+assert.equal(ctx.diagnosticRows(diagnosis,'all','no-such-folder').length,0)
+ctx.scans.unshift({...sample,diagnosis})
+get('history').value=0
+ctx.selectScan()
+assert.equal(get('findings').list.length,25)
+get('diagnosisNext').onclick()
+assert.equal(get('findings').list.length,1)
+get('diagnosisFilter').value='inventory'
+get('diagnosisFilter').onchange()
+assert.equal(get('findings').list[0].list[0].textContent,unsafeName+' · 1')
+diagnosis.findings.push({...diagnosis.findings[0],key:'org.example.app'})
+get('findings').list[0].list.at(-1).onclick()
+assert.equal(get('diagnosisFilter').value,'설치 앱 일치')
+assert.equal(get('findings').list.length,1)
+console.log('PASS diagnostic filters, pagination, inventory links and literal text')

@@ -1,12 +1,12 @@
-# Phase 1 architecture
+# Phase 1 & 2 architecture
 
 **English** · [한국어](ARCHITECTURE.ko.md) · [README](README.md)
 
-The Cargo workspace depends only on its own crates. It uses the Rust standard library and tools included with macOS.
+The Cargo workspace depends only on its own crates. It uses the Rust standard library and tools included with macOS. Optional Docker summaries require an existing Docker Desktop CLI.
 
 - `storage-core` defines allocated space, logical size, path errors, and comparison rules.
 - `storage-platform` handles the home directory, exclusions, file flags, volume statistics from `df -kP`, and file locking.
-- `storage-scan` walks sorted paths with a single worker. It computes totals across the entire subtree. The HTML summary prioritizes the first two levels, directories, large files, and errors after 5,000 rows. After 30,000 rows it retains only roots and required ancestors. It measures allocated bytes with `st_blocks × 512` and logical bytes with `st_size`. It counts hard links to the same inode on the same device once.
+- `storage-scan` walks sorted paths sequentially. It computes totals across the entire subtree. The HTML summary prioritizes the first two levels, directories, large files, and errors after 5,000 rows. After 30,000 rows it retains only roots and required ancestors. It measures allocated bytes with `st_blocks × 512` and logical bytes with `st_size`. It counts hard links to the same inode on the same device once.
 - `storage-store` uses `uuidgen` for device and scan IDs. It completes a temporary directory under an owner-only folder before renaming it. Interrupted scans leave hidden directories that history ignores and the app retains.
 - `storage-cli` runs manual scans and retrieves history. `desktop` contains a Swift AppKit window and local HTML report. The report makes no external requests.
 - `storage-transport` defines an interface for future summary transfers. There is no active connection. Linux support will require isolating and testing platform paths, UUID generation, volume measurements, and file flags.
@@ -26,3 +26,11 @@ The `omitted` field counts entries whose detail rows were left out. A report inc
 The app runs the bundled Rust CLI as a child process. Rust reports visited entries and elapsed milliseconds through a pipe. Cancelling closes the control pipe. The scanner checks for cancellation during traversal and again before publishing. Only a positive response from the app starts the save. A normal cancellation discards the private staging file.
 
 Both CLI and app scans stream entries into `details.msw`. The MSW1 header points to a root index. Each folder index contains the count and offsets of length-prefixed JSON pages of up to 100 rows. The app reads the selected index and page without decoding the whole tree or rescanning. Directory sorting still uses memory proportional to the entries being sorted. The file grows with the number and length of paths.
+
+## Phase 2 diagnostic pipeline
+
+The scanner merges overlapping roots before walking them. It collects findings independently of the capped explorer rows. The optional `diagnosis` object contains apps, inventory error counts, findings, missing IDs, and an optional Docker summary. Each finding includes evidence, confidence, protection guidance, and the entry modification time in Unix seconds when available. A nested row contributes to its parent. Docker daemon sizes use separate accounting.
+
+Inventory covers `/Applications`, `/System/Applications`, and `~/Applications` through two levels of subfolders. A unique bundle ID can link a Library entry to an app after removing a known file suffix. Shared groups, launch agents, duplicate IDs, and possible helpers stay protected. Unmatched ID-like names are low-confidence leads. The report compares the latest matching `inventory.ids` only when both lists are nonempty and complete for the same method, scope, and exclusions. Moving an app can also make an ID disappear.
+
+Developer categories use conventional paths. A version directory or model folder does not establish which runtime is active. The scanner does not hash models, inspect sessions, or infer recoverable space.

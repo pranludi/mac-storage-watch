@@ -62,6 +62,26 @@ fn main() -> io::Result<()> {
                 return Ok(());
             }
             println!("{}", fs::read_to_string(dest.join("summary.txt"))?);
+            if let Some(d) = &s.diagnosis {
+                println!(
+                    "앱 {}개 · 목록 오류 {}개 · 진단 {}건",
+                    d.apps.len(),
+                    d.inventory_errors,
+                    d.findings.len()
+                );
+                let mut findings = d.findings.iter().collect::<Vec<_>>();
+                findings.sort_by_key(|f| std::cmp::Reverse(f.size.map(|n| n.allocated)));
+                for f in findings.iter().take(15) {
+                    println!(
+                        "{} · {} · {:?} B · {:?} · {:?}",
+                        f.category,
+                        f.status,
+                        f.size.map(|n| n.allocated),
+                        f.path,
+                        f.evidence
+                    )
+                }
+            }
             for r in s.rows.iter().filter(|r| {
                 r.path == scope
                     || r.path == "."
@@ -108,7 +128,7 @@ fn main() -> io::Result<()> {
             dir.display()
         ),
         _ => println!(
-            "storage-cli scan [quick|home|RELATIVE_PATH] [EXCLUDE ...]\n  watch   같은 스캔 후 로컬 보고서 열기\n  status  최근 기록 목록\n  report [INDEX]  기존 기록 열기 (기본 0)\n  doctor  범위와 볼륨 확인\nCtrl+C 취소 · 자동 실행 및 공유 없음"
+            "storage-cli scan [quick|home|diagnose|apps|containers|dev-ai|project:PATH|RELATIVE_PATH] [EXCLUDE ...]\n  watch   같은 스캔 후 로컬 보고서 열기\n  status  최근 기록 목록\n  report [INDEX]  기존 기록 열기 (기본 0)\n  doctor  범위와 볼륨 확인\nCtrl+C 취소 · 자동 실행 및 공유 없음"
         ),
     }
     Ok(())

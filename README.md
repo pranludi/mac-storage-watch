@@ -66,9 +66,32 @@ target/release/storage-cli report 0
 
 Use `quick` for Cargo caches, Rust toolchains, the npm cache, and Xcode DerivedData. Use `home` to scan your entire home directory. For a custom scope, specify a home-relative path. Press Ctrl+C to cancel a CLI scan.
 
+## Phase 2 · Read-only diagnostics
+
+Select a scope and press **스캔 시작**. The app opens the local report when a diagnostic scan finishes. Use the status buttons and search field to narrow the results. The native window retains folder browsing and Finder reveal.
+
+| App menu | CLI scope | Coverage |
+| --- | --- | --- |
+| 통합 진단 | `diagnose` | App data and developer/AI paths in a single traversal of each root |
+| 앱 잔여물 | `apps` | Application inventory and eight user Library locations |
+| 앱 컨테이너 | `containers` | Containers and Group Containers, separately selected because macOS may request access |
+| 개발·AI | `dev-ai` | Toolchains, caches, virtual disks, IDE data, local models, sessions, worktrees, and backups |
+| 프로젝트 빌드 | `project:PATH` | Only `target` and `node_modules` in one home-relative project |
+
+```sh
+open -n --env MSW_MANUAL_ACTION=diagnose "target/release/Mac Storage Watch.app"
+target/release/storage-cli watch apps
+target/release/storage-cli watch dev-ai
+target/release/storage-cli watch project:Projects/example
+```
+
+**미확인 후보** means the name resembles a bundle ID but no app match was found. A helper, command-line tool, or app installed elsewhere may still use the data. **설치 목록에서 사라짐** means an ID disappeared between comparable inventories. Neither label establishes that deletion is safe. Review evidence, confidence, protection reasons, and modification time before deciding what to investigate. There is no cleanup action.
+
+The report distinguishes allocated and logical bytes, including sparse Docker images. The optional local Docker summary is separate from filesystem totals. Nested rows such as IDE versions are already included in parent totals. Diagnostic scopes skip absent optional roots. A missing size stays unknown. See [diagnostic rules](ARCHITECTURE.md) and [privacy boundaries](SECURITY.md).
+
 ## Reading the results
 
-- **Unmeasured (미측정)** means the size is unknown. A missing path or denied access makes the scan partial.
+- **Unmeasured (미측정)** means the size is unknown. Denied access or a missing required path makes the scan partial.
 - **Allocated space (할당량)** is an estimate based on filesystem blocks. APFS clones, shared blocks, and snapshots can affect how much space you could reclaim.
 - **Omitted rows (목록 생략)** in the HTML summary still contribute their measured sizes. Browse the latest scan in the native app for the full list.
 - **Privacy** matters because JSON, HTML, and detail files in `~/Library/Application Support/MacStorageWatch-Rust/` may contain sensitive paths. Keep original reports and screenshots out of public issues.

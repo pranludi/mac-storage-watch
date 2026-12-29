@@ -2,7 +2,7 @@
 
 **English** · [한국어](SECURITY.ko.md) · [README](README.md)
 
-The scanner reads file metadata with the current user's permissions. It leaves file contents unread and unchanged. It writes snapshots and reports to a dedicated local folder. The app does not elevate privileges, transmit data over the network, delete files automatically, or register scheduled jobs.
+The scanner reads file metadata with the current user's permissions. It does not read user document contents or modify scan targets. App inventory reads bundle metadata as described below. It writes snapshots and reports to a dedicated local folder. The app does not elevate privileges, transmit data over the network, delete files automatically, or register scheduled jobs.
 
 ## Local records
 
@@ -17,3 +17,11 @@ Checking a path and opening it are separate operations. The scanner rechecks dir
 ## Finder and detailed history
 
 Treat `details.msw` as private. It contains paths omitted from HTML, device numbers, and inode numbers. Each scan retains its own copy. Before asking Finder to select an entry, the native app checks the home-relative path components, rejects symlinks, other devices and dataless entries, and verifies the final object type and inode. Changes between validation and selection remain possible. Finder may display a preview. Browser reports have no command bridge to the app.
+
+## Diagnostic data
+
+Only diagnostic scopes collect app metadata or query Docker. The app inventory reads bundle identifiers and versions from regular `Contents/Info.plist` files through the system plist utility. It does not launch inspected apps. Snapshots and `inventory.ids` may identify installed software, paths, and activity. Keep them private. The project scan reads only the two selected build directories. Model contents, conversations, and credentials are never used to infer ownership.
+
+Developer and combined scans may invoke an existing Docker Desktop CLI. They inspect the current endpoint, require the expected local Unix socket, pin the host, and request aggregate sizes with `docker system df`. Remote endpoints and connection overrides are skipped. The app does not start Docker or prune resources. Excluding `.docker` skips the daemon query. The separate Docker image measurement still uses filesystem metadata.
+
+Some Library locations require macOS consent. Access denials and timeouts remain visible. Apple-managed top-level entries beginning with `com.apple.` in the selected Library areas are skipped. A skip or failed read is never a deletion signal.

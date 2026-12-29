@@ -1,5 +1,6 @@
 //! Versioned, local snapshots. Each directory appears atomically after a complete scan.
 pub mod details;
+mod diagnosis;
 use std::{
     fs,
     io::{self, Write},
@@ -110,7 +111,11 @@ pub fn save_with_details(
         }
         writeln!(data, "{}", row(r))?;
     }
-    writeln!(data, "]}}")?;
+    write!(data, "]")?;
+    if let Some(d) = &s.diagnosis {
+        diagnosis::write(&mut data, dir, &tmp, &s.scope, d)?;
+    }
+    writeln!(data, "}}")?;
     data.flush()?;
     data.get_ref().sync_all()?;
     let summary = format!(
@@ -184,7 +189,8 @@ pub fn report(dir: &Path, index: usize) -> io::Result<PathBuf> {
     }
     writeln!(
         out,
-        "]</script><script>const scans=JSON.parse(document.getElementById(\"data\").textContent);\n{}\n</script>",
+        "]</script><script>const scans=JSON.parse(document.getElementById(\"data\").textContent);\n{}\n{}\n</script>",
+        include_str!("../../../desktop/diagnosis.js"),
         include_str!("../../../desktop/report.js")
     )?;
     out.flush()?;

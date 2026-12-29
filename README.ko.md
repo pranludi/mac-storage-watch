@@ -66,9 +66,32 @@ target/release/storage-cli report 0
 
 `quick`은 Cargo 캐시, Rust 툴체인, npm 캐시 및 Xcode DerivedData를 확인합니다. `home`은 홈 전체를 탐색합니다. 그 외에는 홈 기준 상대 경로를 지정합니다. CLI 스캔 중에는 Ctrl+C로 취소할 수 있습니다.
 
+## Phase 2 · 읽기 전용 진단
+
+진단 범위를 고르고 **스캔 시작**을 누르면 완료 후 로컬 보고서가 열립니다. 상태 버튼과 검색창으로 결과를 좁힐 수 있습니다. 앱 창에서는 폴더 탐색과 Finder 위치 확인을 계속 사용할 수 있습니다.
+
+| 앱 메뉴 | CLI 범위 | 측정 대상 |
+| --- | --- | --- |
+| 통합 진단 | `diagnose` | 앱 데이터와 개발·AI 경로를 중복 루트 없이 함께 측정 |
+| 앱 잔여물 | `apps` | 설치 앱 목록과 사용자 Library의 8개 영역 |
+| 앱 컨테이너 | `containers` | Containers와 Group Containers. macOS 접근 요청 가능성이 있어 별도로 선택 |
+| 개발·AI | `dev-ai` | 툴체인, 캐시, 가상 디스크, IDE, 로컬 모델, 세션, 작업 트리, 백업 |
+| 프로젝트 빌드 | `project:PATH` | 지정한 홈 상대 프로젝트의 `target`과 `node_modules`만 측정 |
+
+```sh
+open -n --env MSW_MANUAL_ACTION=diagnose "target/release/Mac Storage Watch.app"
+target/release/storage-cli watch apps
+target/release/storage-cli watch dev-ai
+target/release/storage-cli watch project:Projects/example
+```
+
+**미확인 후보**는 번들 ID처럼 보이는 이름과 일치하는 앱을 찾지 못했다는 의미입니다. 도우미, CLI 또는 다른 위치의 앱이 사용할 수 있습니다. **설치 목록에서 사라짐**은 비교 가능한 두 목록 사이에 ID가 사라졌다는 의미입니다. 두 상태 모두 삭제 가능성을 보장하지 않습니다. 근거와 확신도, 보호 사유, 수정 시각을 확인하세요. 앱에 정리 기능은 없습니다.
+
+Docker 희소 이미지의 할당량과 논리 크기를 구분합니다. 선택적으로 조회하는 로컬 Docker 요약은 디스크 집계와 별도로 표시합니다. IDE 버전 등 하위 행은 상위 합계에 이미 포함됩니다. 진단에서 존재하지 않는 선택 경로는 건너뛰며 크기는 미측정으로 남습니다. [진단 규칙](ARCHITECTURE.ko.md)과 [개인정보 보호 범위](SECURITY.ko.md)를 참고하세요.
+
 ## 읽을 때 주의할 점
 
-- **미측정**은 0바이트와 다릅니다. 경로 부재나 접근 거부가 있으면 부분 결과로 표시합니다.
+- **미측정**은 0바이트와 다릅니다. 필수 경로 부재나 접근 거부가 있으면 부분 결과로 표시합니다.
 - **할당량**은 파일시스템이 보고한 블록 기반 추정치입니다. APFS의 복제, 공유 블록과 스냅샷 때문에 실제 회수 가능량과 다를 수 있습니다.
 - **목록 생략**은 HTML 요약에서 일부 상세 행을 생략했다는 뜻입니다. 측정된 크기는 합계에 반영됩니다. 앱에서 최근 기록을 열면 전체 목록을 볼 수 있습니다.
 - **개인정보**가 포함될 수 있는 JSON, HTML과 상세 파일은 `~/Library/Application Support/MacStorageWatch-Rust/`에 저장합니다. 원본 보고서와 화면 캡처를 공개 이슈에 첨부하지 마세요.

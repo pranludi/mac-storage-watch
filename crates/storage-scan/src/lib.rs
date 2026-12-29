@@ -1,3 +1,7 @@
+mod diagnose;
+mod docker;
+mod inventory;
+mod reader;
 use std::{
     collections::HashSet,
     fs, io,
@@ -38,6 +42,7 @@ fn failure(path: String, error: io::Error) -> Row {
     let reason = match error.kind() {
         io::ErrorKind::NotFound => "경로 없음",
         io::ErrorKind::PermissionDenied => "접근 거부",
+        io::ErrorKind::TimedOut => "폴더 조회 시간 초과",
         _ => "조회 실패",
     };
     unknown(path, 1, reason)
@@ -62,6 +67,7 @@ fn excluded(path: &Path, rules: &[PathBuf]) -> bool {
 }
 type Sink<'a> = dyn FnMut(usize, &Row) -> io::Result<()> + 'a;
 struct Walker<'a> {
+    reader: reader::Reader,
     sink: &'a mut Sink<'a>,
     home: &'a Path,
     dev: u64,
@@ -78,6 +84,9 @@ impl Walker<'_> {
             return Err(io::Error::other("스캔 취소됨"));
         }
         let name = p.to_string_lossy().into_owned();
+        if self.scan.diagnosis.is_some() && diagnose::system_data(p) {
+            return Ok(unknown(name, 0, "시스템 관리 경로 보호"));
+        }
         if excluded(p, &self.exclude) {
             return Ok(unknown(name, 0, "제외 경로"));
         }
@@ -99,6 +108,7 @@ impl Walker<'_> {
             path: name,
             directory: m.is_dir(),
             identity: Some((m.dev(), m.ino())),
+            modified: Some(m.mtime()),
             size: Some(Size {
                 allocated: m.blocks() * 512,
                 logical: m.len(),
@@ -107,7 +117,17 @@ impl Walker<'_> {
             ..Default::default()
         };
         if m.is_dir() {
-            let entries = match fs::read_dir(&full) {
+            let entries = if self.scan.diagnosis.is_some() {
+                self.reader.open(&full, || {
+                    (self.progress)(self.scan.visited, self.start.elapsed().as_millis() as u64)
+                })
+            } else {
+                fs::read_dir(&full)
+            };
+            let entries = match entries {
+                Err(e) if e.kind() == io::ErrorKind::Interrupted || self.reader.exhausted() => {
+                    return Err(e);
+                }
                 Ok(v) => v,
                 Err(e) => return Ok(failure(row.path, e)),
             };
@@ -131,7 +151,12 @@ impl Walker<'_> {
             paths.sort();
             for child in paths {
                 let before = self.scan.rows.len();
-                let item = self.visit(&child, depth + 1)?;
+                let mut item = self.visit(&child, depth + 1)?;
+                if depth < 3
+                    && let Some(d) = &mut self.scan.diagnosis
+                {
+                    diagnose::record(d, &mut item, depth + 1);
+                }
                 merge(&mut row, &item);
                 (self.sink)(depth + 1, &item)?;
                 if self.scan.rows.len() > before
@@ -175,6 +200,7 @@ pub fn run_detailed(
     rules.sort();
     rules.dedup();
     let mut w = Walker {
+        reader: reader::Reader::default(),
         sink,
         home,
         dev: fs::metadata(home)?.dev(),
@@ -186,10 +212,37 @@ pub fn run_detailed(
     };
     w.scan.scope = format!("blocks-v1/{scope}/{:?}", w.exclude);
     w.scan.volume = volume(home).ok();
-    let roots = match scope {
-        "quick" => QUICK.iter().map(PathBuf::from).collect(),
-        "home" => vec![PathBuf::new()],
-        path => vec![relative(path)?],
+    let roots = if let Some(roots) = diagnose::roots(scope)? {
+        let mut d = storage_core::Diagnosis::default();
+        if matches!(scope, "apps" | "diagnose" | "containers") {
+            inventory::collect(home, &w.exclude, &mut d, || {
+                if progress(0, w.start.elapsed().as_millis() as u64) {
+                    Ok(())
+                } else {
+                    Err(io::Error::other("스캔 취소됨"))
+                }
+            })?;
+        }
+        if matches!(scope, "diagnose" | "dev-ai")
+            && !excluded(Path::new(".docker/run/docker.sock"), &w.exclude)
+            && !excluded(
+                Path::new("Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw"),
+                &w.exclude,
+            )
+        {
+            d.docker = Some(docker::summary(home, || {
+                progress(0, w.start.elapsed().as_millis() as u64)
+            })?);
+        }
+        w.scan.diagnosis = Some(d);
+        w.scan.scope = format!("diagnosis-v1/{scope}/{:?}", w.exclude);
+        roots
+    } else {
+        match scope {
+            "quick" => QUICK.iter().map(PathBuf::from).collect(),
+            "home" => vec![PathBuf::new()],
+            path => vec![relative(path)?],
+        }
     };
     for root in roots {
         let mut prefix = PathBuf::new();
@@ -219,6 +272,13 @@ pub fn run_detailed(
         };
         if item.path.is_empty() {
             item.path = ".".into();
+        }
+        if let Some(d) = &mut w.scan.diagnosis {
+            if item.reason == Some("경로 없음") {
+                item.errors = 0;
+                item.skipped = 1;
+            }
+            diagnose::record(d, &mut item, 0);
         }
         (w.sink)(0, &item)?;
         merge(&mut w.scan.summary, &item);

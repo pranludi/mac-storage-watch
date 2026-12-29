@@ -1,4 +1,3 @@
-const $=id=>document.getElementById(id)
 function bytes(n){
  if(n==null)return '미측정'
  const i=Math.min(4,Math.floor(Math.log2(Math.max(1,Math.abs(n)))/10))
@@ -18,6 +17,7 @@ let scan,paths,folders,prefix='',page=0,order=-1
 function selectScan(){
  const index=+$('history').value
  scan=scans[index]
+ showDiagnosis()
  paths=new Set(scan.rows.map(r=>r[0]))
  folders=new Set(scan.rows.map(r=>parent(r[0])))
  const [_,a,l,f,e,k]=scan.total

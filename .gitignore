@@ -18,3 +18,4 @@ scan.lock
 .env*
 details.msw
 *.pages
+inventory.ids

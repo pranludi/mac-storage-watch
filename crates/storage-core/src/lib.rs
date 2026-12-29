@@ -19,6 +19,7 @@ pub struct Row {
     pub skipped: u64,
     pub directory: bool,
     pub identity: Option<(u64, u64)>,
+    pub modified: Option<i64>,
     pub reason: Option<&'static str>,
 }
 #[derive(Debug, Default)]
@@ -30,6 +31,7 @@ pub struct Scan {
     pub visited: u64,
     pub elapsed_ms: u64,
     pub omitted: u64,
+    pub diagnosis: Option<Diagnosis>,
 }
 impl Scan {
     pub fn delta(&self, old: &Self) -> Option<i128> {
@@ -54,4 +56,38 @@ fn refuse_incompatible() {
     b.scope.clear();
     b.summary.errors = 1;
     assert_eq!(a.delta(&b), None);
+}
+
+#[derive(Debug)]
+pub struct Application {
+    pub name: String,
+    pub id: String,
+    pub version: String,
+    pub path: String,
+}
+
+#[derive(Debug)]
+pub struct Finding {
+    pub path: String,
+    pub category: &'static str,
+    pub status: &'static str,
+    pub evidence: String,
+    pub confidence: &'static str,
+    pub protection: &'static str,
+    pub advice: &'static str,
+    pub modified: Option<i64>,
+    pub size: Option<Size>,
+    pub errors: u64,
+    pub skipped: u64,
+    pub nested: bool,
+    pub key: String,
+}
+
+#[derive(Debug, Default)]
+pub struct Diagnosis {
+    pub docker: Option<String>,
+    pub inventory: bool,
+    pub inventory_errors: u64,
+    pub apps: Vec<Application>,
+    pub findings: Vec<Finding>,
 }
