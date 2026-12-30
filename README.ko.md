@@ -8,7 +8,7 @@ Mac의 저장 공간이 어디에 쓰이고, 지난번 확인한 뒤 무엇이 �
 
 ## 다운로드 및 첫 실행
 
-**[Mac Storage Watch v0.5.0 다운로드](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/Mac-Storage-Watch-v0.5.0-arm64.zip)** · Apple Silicon(M 시리즈) · macOS 13 이상
+**[Mac Storage Watch v0.6.0 다운로드](https://github.com/pranludi/mac-storage-watch/releases/download/v0.6.0/Mac-Storage-Watch-v0.6.0-arm64.zip)** · Apple Silicon(M 시리즈) · macOS 13 이상
 
 1. ZIP 파일을 다운로드합니다. 별도 개발 도구는 필요 없습니다.
 2. 압축을 풀고 **Mac Storage Watch.app**을 **응용 프로그램** 폴더로 옮긴 뒤 더블클릭합니다.
@@ -17,16 +17,16 @@ Mac의 저장 공간이 어디에 쓰이고, 지난번 확인한 뒤 무엇이 �
 <details>
 <summary><strong>macOS에서 앱을 열지 못하게 할 때 · 스크린샷 4장 보기</strong></summary>
 
-v0.5.0은 임시 서명한 빌드로 Apple 공증을 받지 않았습니다. 공식 배포본이 맞고 출처를 신뢰할 때만 진행하세요. 악성 코드가 감지됐거나 파일이 손상됐다는 경고가 나오면 열지 마세요.
+v0.6.0은 임시 서명한 빌드로 Apple 공증을 받지 않았습니다. 공식 배포본이 맞고 출처를 신뢰할 때만 진행하세요. 악성 코드가 감지됐거나 파일이 손상됐다는 경고가 나오면 열지 마세요.
 
 **1. 첫 경고에서 ‘완료’를 누릅니다.**
 
 ![Apple이 앱의 안전성을 확인할 수 없다는 첫 경고와 하단의 완료 버튼](docs/first-launch/blocked.png)
 
-다운로드한 ZIP이 그대로 있다면 터미널에서 아래 명령을 실행해 [공식 SHA-256 값](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/SHA256SUMS.txt)과 대조하세요. 값이 다르면 중단하세요.
+다운로드한 ZIP이 그대로 있다면 터미널에서 아래 명령을 실행해 [공식 SHA-256 값](https://github.com/pranludi/mac-storage-watch/releases/download/v0.6.0/SHA256SUMS.txt)과 대조하세요. 값이 다르면 중단하세요.
 
 ```sh
-shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.5.0-arm64.zip
+shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.6.0-arm64.zip
 ```
 
 **2. 시스템 설정 → 개인정보 보호 및 보안 → 보안**에서 Mac Storage Watch 옆의 **그래도 열기**를 누릅니다. 위쪽의 앱 허용 범위는 그대로 두세요.
@@ -178,6 +178,21 @@ v0.4.0을 사용 중이라면 **정리 후보 검토**에서 도구 종류, 대�
 2. 후보를 선택하고 **AI 에이전트 검토 요청 → 요청문 전체 선택 → ⌘C**로 요약을 복사하세요. 경로와 파일명은 빠지지만 도구와 용량도 민감할 수 있으니 공유 전에 검토하세요. 앱은 AI 서비스에 접속하지 않습니다.
 
 파일 크기나 수정 시각만으로 미사용 여부를 확인할 수 없습니다. 개별 의존성 파일은 직접 지우지 말고 도구의 캐시 관리 정책을 먼저 확인하세요.
+
+## v0.6.0 · JetBrains 정밀 진단
+
+1. **JetBrains 정밀 진단 → 스캔 시작**으로 새 기록을 만드세요. 통합 진단, 앱 잔여물, 개발·AI 스캔도 같은 위치를 방문하면 정밀 분석합니다. 과거 기록에는 새 근거가 없습니다.
+2. **정리 후보 검토 → 플러그인**에서 버전별 용량, 설치·실행 근거와 최신 파일 수정 시각을 확인하세요. **JetBrains** 탭에서는 설정, 작업 기록, 드라이버와 공유 구성요소도 확인할 수 있습니다.
+3. 진단과 정리 검토의 **이전 / 페이지 / 다음**은 목록 위에 있습니다. 한 페이지의 항목은 모두 펼쳐지며 별도의 목록 스크롤은 없습니다. **페이지당 → 전체**를 선택하면 검색 결과 전체를 한 페이지에서 볼 수 있습니다. 긴 목록은 웹페이지를 내려서 확인하세요.
+4. **AI 검토만**은 판정 보류 사유를 요청문에 추가합니다. 예상 확보량은 늘지 않습니다. 요청문에서 도구 유형, 용량, 미변경 기간과 설치 근거를 검토한 뒤 필요한 경우에만 복사하세요.
+
+동일 버전이 설치돼 있거나 관련 실행 흔적이 있으면 보호합니다. 설치 목록이 불완전하거나 확인에 실패하면 보류합니다. 측정이 완전하고 설치 및 실행 근거를 대조한 결과 동일 버전을 찾지 못한 경우에만 90일 이상 미변경 플러그인을 검토 후보로 표시합니다. 직접 만든 플러그인과 설정은 복구하기 어려울 수 있습니다. 삭제 기능은 없습니다.
+
+```sh
+open -n --env MSW_MANUAL_ACTION=jetbrains "target/release/Mac Storage Watch.app"
+target/release/storage-cli watch jetbrains
+target/release/storage-cli review
+```
 
 ## 읽을 때 주의할 점
 

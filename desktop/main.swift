@@ -68,7 +68,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
     }
     NSApp.mainMenu = main
     scope.addItems(withTitles: [
-      "빠른 스캔", "폴더 지정", "홈 전체 심층 스캔", "통합 진단", "앱 잔여물", "개발·AI", "프로젝트 빌드", "앱 컨테이너",
+      "빠른 스캔", "폴더 지정", "홈 전체 심층 스캔", "통합 진단", "앱 잔여물", "개발·AI", "프로젝트 빌드", "앱 컨테이너", "JetBrains 정밀 진단",
     ])
     scope.target = self
     scope.action = #selector(scopeChanged)
@@ -124,14 +124,14 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
     line([scope, custom, exclusions, start, cancel, NSView(), latest, browser])
     line([spinner, status, NSView(), timeline, reviewButton])
     line([up, location, NSView(), enter, finder])
-    stack.addArrangedSubview(scroll)
-    scroll.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
     pageField.placeholderString = "쪽 번호"
     pageField.setAccessibilityLabel("쪽 번호")
     pageField.widthAnchor.constraint(equalToConstant: 75).isActive = true
     pageField.target = self
     pageField.action = #selector(goToPage)
-    line([pagination, NSView(), prev, pageField, jump, next])
+    line([prev, pagination, pageField, jump, next, NSView()])
+    stack.addArrangedSubview(scroll)
+    scroll.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
     NSLayoutConstraint.activate([
       stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 18),
       stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -18),
@@ -150,7 +150,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
       } else if ProcessInfo.processInfo.environment["MSW_MANUAL_ACTION"] == "trends" {
         trends()
       } else if let action = ProcessInfo.processInfo.environment["MSW_MANUAL_ACTION"],
-        let choice = ["quick": 0, "diagnose": 3, "apps": 4, "dev-ai": 5][action]
+        let choice = ["quick": 0, "diagnose": 3, "apps": 4, "dev-ai": 5, "jetbrains": 8][action]
       {
         scope.selectItem(at: choice)
         autoReport = true
@@ -182,7 +182,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
     let choice = scope.indexOfSelectedItem
     if choice == 1 || choice == 6 {
       root = custom.stringValue
-      guard !["", "home", "quick", "diagnose", "apps", "dev-ai", "containers"].contains(root),
+      guard !["", "home", "quick", "diagnose", "apps", "dev-ai", "containers", "jetbrains"].contains(root),
         !root.hasPrefix("project:")
       else {
         status.stringValue = "홈 기준 상대 경로를 입력하세요."
@@ -190,7 +190,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
       }
       if choice == 6 { root = "project:" + root }
     } else if choice >= 3 {
-      root = [3: "diagnose", 4: "apps", 5: "dev-ai", 7: "containers"][choice] ?? "quick"
+      root = [3: "diagnose", 4: "apps", 5: "dev-ai", 7: "containers", 8: "jetbrains"][choice] ?? "quick"
     } else if choice == 2 {
       let alert = NSAlert()
       alert.messageText = "홈 전체를 스캔하시겠습니까?"

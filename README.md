@@ -8,7 +8,7 @@ Mac Storage Watch shows where disk space goes on your Mac and what has grown sin
 
 ## Download and first launch
 
-**[Download Mac Storage Watch v0.5.0](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/Mac-Storage-Watch-v0.5.0-arm64.zip)** · Apple silicon (M series) · macOS 13 or later
+**[Download Mac Storage Watch v0.6.0](https://github.com/pranludi/mac-storage-watch/releases/download/v0.6.0/Mac-Storage-Watch-v0.6.0-arm64.zip)** · Apple silicon (M series) · macOS 13 or later
 
 1. Download the ZIP. No developer tools are required.
 2. Extract the ZIP, drag **Mac Storage Watch.app** to **Applications**, then double-click it.
@@ -17,16 +17,16 @@ Mac Storage Watch shows where disk space goes on your Mac and what has grown sin
 <details>
 <summary><strong>If macOS blocks the first launch · View four screenshots</strong></summary>
 
-Version 0.5.0 is ad hoc signed and has no Apple notarization. Proceed only if you trust the source and have verified the official download. Stop if macOS reports malware or a damaged file. The screenshots show macOS in Korean.
+Version 0.6.0 is ad hoc signed and has no Apple notarization. Proceed only if you trust the source and have verified the official download. Stop if macOS reports malware or a damaged file. The screenshots show macOS in Korean.
 
 **1. Click Done (완료)** on the initial warning.
 
 ![Initial warning that Apple cannot verify the app, with Done at the bottom](docs/first-launch/blocked.png)
 
-If you have the original ZIP, run this command in Terminal and compare the result with the [published SHA-256 checksum](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/SHA256SUMS.txt). Stop if they differ.
+If you have the original ZIP, run this command in Terminal and compare the result with the [published SHA-256 checksum](https://github.com/pranludi/mac-storage-watch/releases/download/v0.6.0/SHA256SUMS.txt). Stop if they differ.
 
 ```sh
-shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.5.0-arm64.zip
+shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.6.0-arm64.zip
 ```
 
 **2. Open System Settings → Privacy & Security → Security.** Click **Open Anyway (그래도 열기)** next to Mac Storage Watch. Leave the general app policy unchanged.
@@ -178,6 +178,21 @@ Example | Build cache | 500 MiB | Medium
 2. Select candidates, then use **AI 에이전트 검토 요청 → 요청문 전체 선택 → ⌘C** to copy a Korean prompt. It omits paths and filenames. Check whether tool names or sizes are sensitive before sharing. The app makes no AI service calls.
 
 Size and modification time cannot prove a file is unused. Check the owning tool's cache policy before considering any changes to individual dependencies.
+
+## v0.6.0 · JetBrains inspection
+
+1. Select **JetBrains 정밀 진단** and **스캔 시작** for a fresh scan. Combined, app and developer/AI scans also inspect the same location when reached. Older records lack the new evidence.
+2. Open **정리 후보 검토 → 플러그인** to see sizes by IDE version, installation and activity evidence, and latest file modification times. The **JetBrains** tab also covers settings, task history, drivers and shared components.
+3. Previous, page and next controls appear above diagnostic and review lists. Each page expands to fit its rows without an inner scrollbar. Choose **페이지당 → 전체** to show all filtered rows. Long lists use normal page scrolling.
+4. **AI 검토만** adds a held item's evidence to the prompt without increasing estimated savings. Review the tool family, allocation, age band and installation evidence before copying.
+
+Matching installations or activity trigger protection. Incomplete inventories or failed checks put items on hold. Only fully measured plugins unchanged for at least 90 days with no matching version or activity after cross-checks can enter review. Custom plugins and settings can be difficult to restore. There is no deletion action.
+
+```sh
+open -n --env MSW_MANUAL_ACTION=jetbrains "target/release/Mac Storage Watch.app"
+target/release/storage-cli watch jetbrains
+target/release/storage-cli review
+```
 
 ## Reading the results
 

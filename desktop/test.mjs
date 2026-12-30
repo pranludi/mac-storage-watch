@@ -62,6 +62,12 @@ assert.equal(ctx.diagnosticRows(diagnosis,'all','no-such-folder').length,0)
 ctx.scans.unshift({...sample,diagnosis})
 get('history').value=0
 ctx.selectScan()
+assert.equal(get('findings').list.length,5)
+get('diagnosisSize').value='all'
+get('diagnosisSize').onchange()
+assert.equal(get('findings').list.length,26)
+get('diagnosisSize').value='25'
+get('diagnosisSize').onchange()
 assert.equal(get('findings').list.length,25)
 get('diagnosisNext').onclick()
 assert.equal(get('findings').list.length,1)

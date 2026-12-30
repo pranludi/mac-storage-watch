@@ -38,7 +38,7 @@ Run in a logged-in macOS GUI session. A separate test app creates 5,201 fixture 
 
 1. Run **통합 진단**. Compare the installation count with `diagnosis.apps` in the latest snapshot. Check that an incomplete inventory suppresses missing-ID comparisons.
 2. Choose **설치 목록** and open an ID match. Verify the count against the exact ID, including when another ID shares its prefix. Inspect **미확인 후보** for evidence and a warning about uncertainty.
-3. Filter **개발·AI**, search for a tool, and clear the search. Check paging beyond 25 results. Compare allocated and logical sizes separately. Keep nested entries and Docker daemon totals out of the sum.
+3. Filter **개발·AI**, search for a tool, and clear the search. Check paging beyond the default five results. Compare allocated and logical sizes separately. Keep nested entries and Docker daemon totals out of the sum.
 4. Run **프로젝트 빌드** on a test project with files in `target`, `node_modules`, and `src`. Only the first two directories should appear. Confirm the original files remain unchanged.
 
 Use synthetic data for published tests. The report tests cover literal markup in app names, filtering, paging, and exact ID links. Rust tests cover ambiguous IDs, helpers, protected locations, scope overlap, and rejection of nonlocal Docker endpoints.
@@ -65,3 +65,10 @@ node desktop/test-review.mjs
 The test generates a real CLI report from synthetic records. It covers errors and missing measurements, incomplete inventories, path overlap, project scope, search and clearing selections across snapshots.
 
 Open **정리 후보 검토** in the app and select candidates one at a time. Compare the upper estimate with the selected allocated bytes. Verify that items on hold and protected entries cannot be selected. Reset and compare source snapshot checksums before and after review.
+
+## Verify JetBrains inspection
+
+1. Run the dedicated scope and open cleanup review. Compare plugin counts and allocations per status against the snapshot. Protected entries must remain unselectable.
+2. Use previous, next and show all above the list. Confirm rows expand without inner scrolling and selections survive filtering and paging.
+3. Select a held entry for AI review only. Check that the prompt explains the hold and the estimate stays unchanged. Switch snapshots to clear selections and the prompt.
+4. Run Rust tests for same and different versions, activity, missing evidence and the 90-day boundary. Publish only synthetic examples.

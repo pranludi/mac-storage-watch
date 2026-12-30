@@ -1,4 +1,11 @@
-// Only explicit cache and build roots may enter the simulation.
+const ideRoot='Library/Application Support/JetBrains'
+const versionPattern=/^(?:IntelliJIdea|IdeaIC|DataGrip|WebStorm|Rider|PyCharmCE|PyCharm|CLion|GoLand|PhpStorm|RubyMine|Writerside|DataSpell|RustRover)20[0-9]{2}\.[0-9]{1,2}$/
+function ageBand(scan,item) {
+  const days=Math.floor((scan.at/1000-item.modified)/86400)
+  if (!Number.isSafeInteger(item.modified) || !Number.isFinite(days) || days<0) return '미확인'
+  const floor=[365,180,90,30].find(n=>days>=n)
+  return floor ? floor+'일 이상' : '30일 미만'
+}
 const rules = new Map([
   ['.cargo/registry',['Cargo 레지스트리','의존성 재다운로드와 오프라인 빌드 가능 여부 확인']],
   ['.gradle/caches',['Gradle 캐시','실행 중인 빌드와 오프라인 의존성 확인']],
@@ -31,14 +38,26 @@ function reviewItems(scan) {
   return [...items.values()].map(f => {
     const {path,allocated,logical,status,errors,skipped} = f
     const item = {...f,risk:null,group:'보호',reason:f.protection || '소유자 및 보존 필요성 확인'}
+    item.ide=path===ideRoot || path.startsWith(ideRoot+'/')
+    const parts=path.slice(ideRoot.length+1).split('/')
+    item.versioned=item.ide && versionPattern.test(parts[0]) && ['보호','잔여물 검토','판정 보류'].includes(status)
+    item.plugin=item.versioned && parts.length===2 && parts[1]==='plugins' && f.category==='JetBrains · 플러그인'
+    item.aiOnly=false
+    item.age=ageBand(scan,f)
     if (duplicates.has(path) || path.includes('\uFFFD') || path.split('/').some(p=>!p||p==='..'||p==='.')) {
       item.reason = '경로 식별 불확실'
     } else if (status==='보호') {
-      item.reason = f.evidence || item.reason
+      item.reason = item.ide ? f.protection+' · '+f.advice : f.evidence || item.reason
     } else if (errors!==0 || skipped!==0 || !Number.isSafeInteger(allocated) || allocated<0 ||
                !Number.isSafeInteger(logical) || logical<0 || status==='미측정·부분') {
       item.group = '보류'
       item.reason = '측정 누락 또는 제외 항목 포함 · 재측정 필요'
+    } else if (item.plugin && allocated>0) {
+      if (status==='잔여물 검토' && ['absent','different'].includes(f.key) && ['90일 이상','180일 이상','365일 이상'].includes(item.age)) {
+        Object.assign(item,{group:'플러그인',risk:'높음',reason:'잔여물 검토 · '+f.protection+' · '+f.advice})
+      } else {
+        Object.assign(item,{group:'보류',aiOnly:true,reason:'설치·실행 근거 또는 변경 기간 확인 필요 · 예상 확보량 제외'})
+      }
     } else if (!allocated || f.nested) {
       item.reason = f.nested ? '상위 항목에 포함된 경로' : '할당량 없음'
     } else if (['미확인 후보','설치 목록에서 사라짐'].includes(status)) {
@@ -76,17 +95,26 @@ function estimate(items,selected) {
   return totals
 }
 
+function ageBandFromItem(i) {
+  return ['30일 미만','30일 이상','90일 이상','180일 이상','365일 이상'].includes(i.age)?i.age:'미확인'
+}
 // No snapshot-provided text enters the shareable prompt.
 function reviewPrompt(items,selected) {
-  const rows = items.filter(i=>i.eligible && selected.has(i.path)).map((i,n)=>{
+  const rows = items.filter(i=>(i.eligible || i.aiOnly) && selected.has(i.path)).map((i,n)=>{
+    if (i.plugin) {
+      const signal = i.key==='partial_inventory'?'목록 불완전 · 표준 앱·Spotlight·프로세스·서비스 미발견':i.key==='absent'?'동일 제품 미발견':i.key==='different'?'다른 버전 감지':'설치 또는 실행 확인 불완전'
+      return [n+1,'JetBrains 플러그인',Math.ceil(i.allocated/1048576)+' MiB','높음',i.aiOnly?'보류 · 확보량 제외':'검토 후보',signal,ageBandFromItem(i)].join(' | ')
+    }
     const label = rules.get(i.path)?.[0] ?? (i.group==='빌드'?'프로젝트 빌드':'앱 캐시')
-    return [n+1,label,Math.ceil(i.allocated/1048576)+' MiB',i.risk==='높음'?'높음':'중간'].join(' | ')
+    return [n+1,label,Math.ceil(i.allocated/1048576)+' MiB',i.risk==='높음'?'높음':'중간','검토 후보','경로 기준',ageBandFromItem(i)].join(' | ')
   })
   if (!rows.length) return ''
   return [
     '아래 요약만 읽기 전용으로 검토해 줘. 도구 실행, 파일 접근·변경, 외부 전송 및 삭제 명령 제안은 하지 마.',
     '후보별 재생성 가능성, 활성 빌드와 오프라인 사용 위험, 확인할 질문과 도구 자체의 관리 방법을 표로 정리해 줘.',
     '근거가 부족하면 보류하고 할당량을 확보 가능량으로 단정하지 마.',
-    '번호 | 유형 | 할당량(MiB 올림) | 위험',...rows
+    '후보를 검토 가능·확인 필요·보존으로 나누고 중복 합산하지 마. 미변경 기간은 미사용 증거가 아니야.',
+    'IDE는 다른 설치 위치와 버전, 실행 서비스, 사용자 제작 플러그인 및 재설치 가능성을 확인할 질문을 제시해 줘. 설정·작업 기록은 보존해.',
+    '번호 | 유형 | 할당량(MiB 올림) | 위험 | 상태 | 근거 | 미변경 기간',...rows
   ].join('\n')
 }
