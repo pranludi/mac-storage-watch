@@ -23,7 +23,7 @@ function add(parent,tag,text) {
   return el
 }
 function update() {
-  $('prompt').value=reviewPrompt(items,chosen)
+  refreshPackage()
   $('selectPrompt').disabled=!$('prompt').value
   const totals=estimate(items,chosen)
   $('range').textContent=totals.count ? '0 B ~ '+size(totals.allocated) : chosen.size?'합산 대상 없음':'선택 없음'
@@ -63,6 +63,7 @@ function draw() {
       box.onchange=()=>{
         if (box.checked) chosen.add(item.path)
         else chosen.delete(item.path)
+        clearPrivateOptions()
         update()
         if (mode==='선택') draw()
         else $('filters').children[1].textContent='선택 '+chosen.size
@@ -100,6 +101,7 @@ function loadReview() {
     '통합 진단이나 프로젝트 빌드 기록을 선택하세요.':'완전히 측정된 지정 경로만 선택할 수 있습니다. 보류·보호 항목은 합산하지 않습니다.'
   $('potential').textContent=items.some(i=>i.eligible)?size(estimate(items,new Set(items.map(i=>i.path))).allocated):'후보 없음'
   chosen.clear()
+  resetOptions()
   const plugins=items.filter(i=>i.plugin)
   const root=items.find(i=>i.path===ideRoot)
   $('ide').hidden=!plugins.length
@@ -123,4 +125,70 @@ $('pageSize').onchange=()=>{page=0;draw()}
 $('query').oninput=()=>{page=0;draw()}
 $('prev').onclick=()=>{page--;draw()}
 $('next').onclick=()=>{page++;draw()}
+// Invalidate previously reviewed content whenever selection, mode or consent changes.
+const options=['tools','summary','inventory','includeHistory','product','paths','project']
+let pending=null
+function clearPrivateOptions() {
+  for (const id of ['product','paths','project']) $(id).checked=false
+}
+function resetOptions() {
+  $('agentMode').value='chat'
+  for (const id of options) $(id).checked=false
+}
+function refreshPackage() {
+  pending=null
+  $('approve').checked=false
+  $('savePackage').disabled=true
+  $('previewArea').hidden=true
+  $('previewFiles').replaceChildren()
+  $('saveResult').textContent=''
+  const scan=records[+$('history').value],mode=$('agentMode').value
+  $('agentGuide').textContent=agentModes.get(mode).guide
+  $('paths').disabled=mode==='chat'
+  $('project').disabled=mode!=='deep'||!$('paths').checked||!scan.scope.startsWith('project:')
+  $('product').disabled=!items.some(i=>i.plugin && chosen.has(i.path))
+  $('inventory').disabled=!scan.diagnosis?.inventory
+  $('includeHistory').disabled=!scan.method||!scan.device
+  for (const id of options) if ($(id).disabled) $(id).checked=false
+  const settings={mode}
+  for (const id of options) settings[id==='includeHistory'?'history':id]=$(id).checked
+  const pack=analysisPackage(scan,items,chosen,records,settings,failed)
+  $('prompt').value=pack?.prompt??''
+  $('notice').textContent=pack?pack.notices:'검토 후보 또는 AI 검토 전용 항목을 먼저 선택하세요.'
+  $('notice').className=pack?.hasPaths||settings.product?'hot':''
+  $('preview').disabled=!pack
+  $('fileCount').textContent=pack?Object.keys(pack.files).length+'개 파일 · 선택 '+chosen.size+'건':''
+  $('preview').onclick=()=>{
+    if (!pack) return
+    pending=pack
+    $('approve').checked=false
+    $('savePackage').disabled=true
+    $('previewFiles').replaceChildren()
+    for (const [name,text] of Object.entries(pack.files)) {
+      const box=add($('previewFiles'),'details','')
+      add(box,'summary',name)
+      add(box,'pre',text)
+      box.open=name==='residue-candidates.json'
+    }
+    $('previewArea').hidden=false
+  }
+}
+$('agentMode').onchange=()=>{clearPrivateOptions();refreshPackage()}
+for (const id of options) $(id).onchange=refreshPackage
+$('approve').onchange=()=>{$('savePackage').disabled=!pending||!$('approve').checked}
+$('savePackage').onclick=()=>{
+  if (!pending||!$('approve').checked) return
+  try {
+    const url=URL.createObjectURL(analysisZip(pending.files))
+    const a=document.createElement('a')
+    a.href=url
+    a.download='MacStorageWatch-Analysis'+(pending.hasPaths?'-PRIVATE':'')+'.zip'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+    $('saveResult').textContent='브라우저에 저장을 요청했습니다. 다운로드 목록에서 확인하세요.'
+  } catch {
+    $('saveResult').textContent='저장 요청 실패 · 포함 자료나 항목 수를 줄여 다시 시도하세요.'
+  }
+}
+if (!records.length) $('package').hidden=true
 loadReview()

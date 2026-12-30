@@ -5,8 +5,9 @@ import {randomUUID} from 'node:crypto'
 import {join,resolve} from 'node:path'
 import {runInNewContext} from 'node:vm'
 
-const src=readFileSync(new URL('./review.js',import.meta.url),'utf8')
-const {reviewItems,estimate,reviewPrompt}=runInNewContext(src+'\n;({reviewItems,estimate,reviewPrompt})')
+const src=['review','package','zip'].map(n=>readFileSync(new URL('./'+n+'.js',import.meta.url),'utf8')).join('\n')
+const {reviewItems,estimate,analysisPackage}=runInNewContext(src+'\n;({reviewItems,estimate,analysisPackage})')
+const reviewPrompt=(items,selected)=>analysisPackage(sample,items,selected,[],{mode:'chat',tools:true})?.prompt??''
 const cache={path:'.gradle/caches',allocated:1024,logical:8192,errors:0,skipped:0,status:'개발·AI'}
 const app={...cache,path:'Library/Caches/org.example.app',status:'설치 앱 일치',category:'앱 캐시'}
 const sample={schema:1,at:1,scope:'diagnose',rows:[],total:['',1024,8192,1,1,2],
@@ -61,12 +62,22 @@ try {
   box.onchange()
   assert.equal(get('range').textContent,'0 B ~ 1 KiB')
   assert.equal(get('logical').textContent,'2 KiB')
+  assert.doesNotMatch(get('prompt').value,/Cargo/)
+  get('tools').checked=true
+  get('tools').onchange()
   assert.match(get('prompt').value,/Cargo/)
+  get('preview').onclick()
+  assert.equal(get('previewFiles').children.length,8)
+  assert(get('savePackage').disabled)
+  get('approve').checked=true
+  get('approve').onchange()
+  assert(!get('savePackage').disabled)
   get('history').value=1
   get('history').onchange()
   assert.equal(get('range').textContent,'선택 없음')
   assert.equal(get('potential').textContent,'2 KiB')
   assert.equal(get('prompt').value,'')
+  assert(get('savePackage').disabled && get('previewArea').hidden && !get('approve').checked)
   assert.match(JSON.stringify(get('items').children),/example.jar/)
   get('query').value='Gradle'
   get('query').oninput()
@@ -112,6 +123,17 @@ firstBox().checked=true
 firstBox().onchange()
 assert.equal(get('range').textContent,'합산 대상 없음')
 assert.match(get('prompt').value,/보류 · 확보량 제외/)
+get('agentMode').value='local'
+get('agentMode').onchange()
+get('paths').checked=true
+get('paths').onchange()
+get('preview').onclick()
+assert.match(JSON.stringify(get('previewFiles').children),/Rider/)
+get('agentMode').value='chat'
+get('agentMode').onchange()
+assert(get('paths').disabled && !get('paths').checked && get('savePackage').disabled)
+assert.equal(get('previewFiles').children.length,0)
+assert.doesNotMatch(get('prompt').value,/Rider/)
 get('next').onclick()
 assert.equal(get('items').children.length,4)
 get('prev').onclick()
