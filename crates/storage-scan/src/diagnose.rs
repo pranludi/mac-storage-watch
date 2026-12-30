@@ -273,6 +273,27 @@ pub fn record(d: &mut Diagnosis, r: &mut Row, depth: usize) {
     d.findings.push(f);
 }
 
+pub fn archive(d: &mut Diagnosis, path: &str, allocated: u64) {
+    let root = if path.starts_with(".cargo/registry/cache/index.crates.io-")
+        && path.ends_with(".crate")
+    {
+        ".cargo/registry"
+    } else if path.starts_with(".gradle/caches/modules-2/files-2.1/") && path.ends_with(".jar") {
+        ".gradle/caches"
+    } else {
+        return;
+    };
+    if allocated == 0 || path.contains('\u{fffd}') || path.chars().any(char::is_control) {
+        return;
+    }
+    let top = d.archives.entry(root).or_default();
+    let index = top.partition_point(|(size, _)| *size >= allocated);
+    if index < 20 {
+        top.insert(index, (allocated, path.to_owned()));
+        top.truncate(20);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -8,7 +8,7 @@ Mac Storage Watch shows where disk space goes on your Mac and what has grown sin
 
 ## Download and first launch
 
-**[Download Mac Storage Watch v0.4.0](https://github.com/pranludi/mac-storage-watch/releases/download/v0.4.0/Mac-Storage-Watch-v0.4.0-arm64.zip)** · Apple silicon (M series) · macOS 13 or later
+**[Download Mac Storage Watch v0.5.0](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/Mac-Storage-Watch-v0.5.0-arm64.zip)** · Apple silicon (M series) · macOS 13 or later
 
 1. Download the ZIP. No developer tools are required.
 2. Extract the ZIP, drag **Mac Storage Watch.app** to **Applications**, then double-click it.
@@ -17,16 +17,16 @@ Mac Storage Watch shows where disk space goes on your Mac and what has grown sin
 <details>
 <summary><strong>If macOS blocks the first launch · View four screenshots</strong></summary>
 
-Version 0.4.0 is ad hoc signed and has no Apple notarization. Proceed only if you trust the source and have verified the official download. Stop if macOS reports malware or a damaged file. The screenshots show macOS in Korean.
+Version 0.5.0 is ad hoc signed and has no Apple notarization. Proceed only if you trust the source and have verified the official download. Stop if macOS reports malware or a damaged file. The screenshots show macOS in Korean.
 
 **1. Click Done (완료)** on the initial warning.
 
 ![Initial warning that Apple cannot verify the app, with Done at the bottom](docs/first-launch/blocked.png)
 
-If you have the original ZIP, run this command in Terminal and compare the result with the [published SHA-256 checksum](https://github.com/pranludi/mac-storage-watch/releases/download/v0.4.0/SHA256SUMS.txt). Stop if they differ.
+If you have the original ZIP, run this command in Terminal and compare the result with the [published SHA-256 checksum](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/SHA256SUMS.txt). Stop if they differ.
 
 ```sh
-shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.4.0-arm64.zip
+shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.5.0-arm64.zip
 ```
 
 **2. Open System Settings → Privacy & Security → Security.** Click **Open Anyway (그래도 열기)** next to Mac Storage Watch. Leave the general app policy unchanged.
@@ -159,6 +159,25 @@ target/release/storage-cli review --no-open
 - **보류** (On hold) needs better measurements or ownership evidence. **보호** (Protected) includes models, sessions, virtual disks and backups. Both groups stay out of estimates.
 - **예상 확보 용량** shows a planning range from zero to the selected allocated bytes after removing overlaps. Logical size is separate. Shared blocks, snapshots and cache regeneration affect actual savings.
 - **선택 초기화** (Reset) or switching records clears the selection. There is no command to delete data or run cleanup.
+
+### File review and AI assistance
+
+On v0.4.0, open **정리 후보 검토** (Cleanup review) and append only the tool type, approximate allocation and risk to the following prompt. Keep raw reports and paths private.
+
+```text
+Review only the supplied summary. Do not execute commands, access or modify files, or transmit data.
+Classify each item as reviewable, needs verification, or keep. Give reasons and risks in a table.
+Ask about active jobs, offline use and download availability. Suggest tool-managed options.
+Defer uncertain items and omit deletion commands. Allocated size may differ from actual savings.
+Example | Build cache | 500 MiB | Medium
+```
+
+**New in v0.5.0** · Run a new combined or developer/AI scan and open **정리 후보 검토**.
+
+1. Expand **패키지 파일 검토** to inspect up to 20 of the largest Gradle dependency JARs and 20 Cargo crates.io archives by allocation. Only single-link regular files in caches with no errors or skips qualify. Their sizes already count toward parent totals.
+2. Select candidates, then use **AI 에이전트 검토 요청 → 요청문 전체 선택 → ⌘C** to copy a Korean prompt. It omits paths and filenames. Check whether tool names or sizes are sensitive before sharing. The app makes no AI service calls.
+
+Size and modification time cannot prove a file is unused. Check the owning tool's cache policy before considering any changes to individual dependencies.
 
 ## Reading the results
 

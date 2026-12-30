@@ -75,3 +75,18 @@ function estimate(items,selected) {
   }
   return totals
 }
+
+// No snapshot-provided text enters the shareable prompt.
+function reviewPrompt(items,selected) {
+  const rows = items.filter(i=>i.eligible && selected.has(i.path)).map((i,n)=>{
+    const label = rules.get(i.path)?.[0] ?? (i.group==='빌드'?'프로젝트 빌드':'앱 캐시')
+    return [n+1,label,Math.ceil(i.allocated/1048576)+' MiB',i.risk==='높음'?'높음':'중간'].join(' | ')
+  })
+  if (!rows.length) return ''
+  return [
+    '아래 요약만 읽기 전용으로 검토해 줘. 도구 실행, 파일 접근·변경, 외부 전송 및 삭제 명령 제안은 하지 마.',
+    '후보별 재생성 가능성, 활성 빌드와 오프라인 사용 위험, 확인할 질문과 도구 자체의 관리 방법을 표로 정리해 줘.',
+    '근거가 부족하면 보류하고 할당량을 확보 가능량으로 단정하지 마.',
+    '번호 | 유형 | 할당량(MiB 올림) | 위험',...rows
+  ].join('\n')
+}

@@ -102,3 +102,25 @@ fn selected_project_and_model_exclusions() {
     assert!(findings.iter().any(|f| f.evidence == "제외 경로"));
     fs::remove_dir_all(d).unwrap();
 }
+
+#[test]
+fn cache_archives_are_bounded_and_single_link() {
+    let d = fixture();
+    let root = d.join(".cargo/registry/cache/index.crates.io-example");
+    fs::create_dir_all(&root).unwrap();
+    for i in 0..25 {
+        fs::write(root.join(format!("{i}.crate")), vec![1; 16384]).unwrap();
+    }
+    fs::write(root.join("private.txt"), vec![2; 65536]).unwrap();
+    fs::write(root.join("linked.crate"), vec![3; 65536]).unwrap();
+    fs::hard_link(root.join("linked.crate"), d.join("link")).unwrap();
+    let scan = run(&d, "dev-ai", &[".docker".into()], &|_, _| true).unwrap();
+    let files = &scan.diagnosis.unwrap().archives[".cargo/registry"];
+    assert_eq!(files.len(), 20);
+    assert!(
+        files
+            .iter()
+            .all(|(_, p)| p.ends_with(".crate") && !p.ends_with("linked.crate"))
+    );
+    fs::remove_dir_all(d).unwrap();
+}

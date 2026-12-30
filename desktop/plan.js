@@ -23,6 +23,8 @@ function add(parent,tag,text) {
   return el
 }
 function update() {
+  $('prompt').value=reviewPrompt(items,chosen)
+  $('selectPrompt').disabled=!$('prompt').value
   const totals=estimate(items,chosen)
   $('range').textContent=totals.count ? '0 B ~ '+size(totals.allocated) : '선택 없음'
   $('logical').textContent=size(totals.logical)
@@ -67,6 +69,16 @@ function draw() {
     } else add(card,'span',item.category+' · '+item.status)
     add(card,'p','~/'+item.path)
     add(card,'div',item.reason)
+    if (item.eligible && ['.gradle/caches','.cargo/registry'].includes(item.path)) {
+      const data=records[+$('history').value].diagnosis?.archives
+      const files=Array.isArray(data) ? data.filter(r=>Array.isArray(r) && r[0]===item.path) : []
+      if (files.length) {
+        const box=add(card,'details','')
+        add(box,'summary','패키지 파일 검토 · 할당량 상위 '+files.length+'개')
+        add(box,'p','상위 합계에 포함됩니다. 사용 여부와 재다운로드 가능성을 확인하기 전에는 보존하세요. 개별 파일을 직접 지우지 마세요.')
+        for (const [,path,n] of files) add(box,'div',size(n)+' · ~/'+path)
+      } else add(card,'p',data?'조건에 맞는 패키지 파일 없음':'파일 목록은 새 통합 진단 또는 개발·AI 진단이 필요합니다.')
+    }
     add(card,'small','오류 '+item.errors+' · 제외 '+item.skipped+
       (item.modified!=null?' · 수정 '+new Date(item.modified*1000).toLocaleDateString('ko-KR'):''))
   }
@@ -93,6 +105,7 @@ function loadReview() {
 }
 records.forEach((s,i)=>$('history').add(new Option(new Date(s.at).toLocaleString('ko-KR')+' · '+s.scope,i)))
 $('history').onchange=loadReview
+$('selectPrompt').onclick=()=>$('prompt').select()
 $('reset').onclick=loadReview
 $('query').oninput=()=>{page=0;draw()}
 $('prev').onclick=()=>{page--;draw()}

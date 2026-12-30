@@ -90,4 +90,6 @@ pub struct Diagnosis {
     pub inventory_errors: u64,
     pub apps: Vec<Application>,
     pub findings: Vec<Finding>,
+    // Largest single-link package archives per cache, independent of summary truncation.
+    pub archives: std::collections::BTreeMap<&'static str, Vec<(u64, String)>>,
 }
