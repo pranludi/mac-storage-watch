@@ -26,7 +26,7 @@ final class Watch: NSObject, NSApplicationDelegate, NSTableViewDataSource, NSTab
   lazy var start = button("스캔 시작", #selector(scan))
   lazy var cancel = button("취소", #selector(stop))
   lazy var latest = button("최근 기록", #selector(reload))
-  lazy var reviewButton = button("정리 후보 검토", #selector(review))
+  lazy var reviewButton = button("정리 후보 검토 · AI", #selector(review))
   lazy var timeline = button("변화 추적", #selector(trends))
   lazy var browser = button("보고서 열기", #selector(report))
   lazy var finder = button("Finder에서 보기", #selector(reveal))

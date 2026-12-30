@@ -72,3 +72,7 @@ Open **정리 후보 검토** in the app and select candidates one at a time. Co
 2. Use previous, next and show all above the list. Confirm rows expand without inner scrolling and selections survive filtering and paging.
 3. Select a held entry for AI review only. Check that the prompt explains the hold and the estimate stays unchanged. Switch snapshots to clear selections and the prompt.
 4. Run Rust tests for same and different versions, activity, missing evidence and the 90-day boundary. Publish only synthetic examples.
+
+## v0.7.0 · Analysis package
+
+After building, run `node desktop/test-review.mjs` and `node desktop/test-package.mjs`. Select a held plugin, enable paths in local mode and preview. Switch to summary mode and verify that paths and approval clear. Preview again, confirm, save and check the ZIP with `unzip -t`. Compare the extracted files to the preview. Use synthetic records for any shared screenshots.

@@ -194,6 +194,22 @@ target/release/storage-cli watch jetbrains
 target/release/storage-cli review
 ```
 
+## v0.7.0 · AI Analysis Package (source build)
+
+Open **정리 후보 검토 · AI**, select candidates or **AI 검토만** entries, then go to **AI 분석 패키지**. Generating a Korean request and package requires no AI account or API key. Held entries stay out of the estimate.
+
+| Mode | How to start |
+| --- | --- |
+| 일반 AI · Summary only | Use **요청문 전체 선택 → ⌘C** and paste into a fresh ChatGPT, Claude or Gemini conversation. The request contains context for review without file access. |
+| 로컬 Agent · Local | For Codex or Claude Code with read access on this Mac, extract the ZIP and specify `analysis-request.md` and only the JSON needed. The request asks for a metadata check of supplied paths. |
+| 심층 조사 · In-depth | For uncertain installations or project dependencies, review the proposed investigation and approve its scope first. |
+
+1. Optionally include tool families, scan totals, IDE product and version, app count or up to 12 records including the current one with the same device, scope and method.
+2. Choose **분석 자료 미리보기** and expand each file to inspect its contents. The eight defaults are a README, agent instructions, request, static dashboard and JSON for environment, summary, candidates and limitations. App count and history each add one JSON file.
+3. Confirm the sharing scope and choose **패키지 저장 (.zip)**. Changes to selections or settings require another review. If ZIP attachments are unavailable, paste just the request.
+
+**ZIP files are unencrypted.** Paths are off by default. Only local and in-depth modes allow home-relative paths. Project build paths require separate consent in in-depth mode. Keep `-PRIVATE.zip` archives on this Mac. A local agent may use a remote model. Never share original reports.
+
 ## Reading the results
 
 - **Unmeasured (미측정)** means the size is unknown. Denied access or a missing required path makes the scan partial.

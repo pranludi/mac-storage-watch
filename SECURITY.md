@@ -38,4 +38,8 @@ Keep `review.html` private. It may contain paths and app metadata from multiple 
 
 When a diagnostic reaches the JetBrains support directory, it checks app bundle metadata and invokes the read-only macOS commands `mdfind`, `ps -axo comm=` and `launchctl list`. Each command has a four-second timeout. Process arguments are not requested. Raw output from these three commands is discarded. The scanner leaves services unchanged and does not inspect the contents of settings, plugins or logs.
 
-The manual AI prompt uses fixed categories and evidence labels, an age band and rounded-up allocation. It excludes paths, version folder names, bundle IDs and raw process names. Keep the underlying reports private.
+The manual AI prompt uses fixed categories and evidence labels, an age band and rounded-up allocation. By default it excludes paths, version folder names, bundle IDs and raw process names. Keep the underlying reports private.
+
+## Manual package sharing
+
+Preview and ZIP creation run locally. A download writes a new unencrypted copy. Even rounded sizes and history can identify usage patterns. Optional relative paths can reveal app IDs, versions or project names in `residue-candidates.json`. The prompt and dashboard omit paths. Review the agent’s actual permissions and data handling separately. Instructions cannot enforce a sandbox.

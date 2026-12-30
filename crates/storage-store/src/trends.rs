@@ -46,7 +46,13 @@ pub fn review(dir: &Path) -> io::Result<PathBuf> {
         dir,
         "review.html",
         include_str!("../../../desktop/review.html"),
-        include_str!("../../../desktop/review.js"),
+        concat!(
+            include_str!("../../../desktop/review.js"),
+            "\n",
+            include_str!("../../../desktop/package.js"),
+            "\n",
+            include_str!("../../../desktop/zip.js"),
+        ),
         include_str!("../../../desktop/plan.js"),
     )
 }

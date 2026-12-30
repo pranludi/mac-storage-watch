@@ -56,3 +56,7 @@ Selections live in browser memory. The calculation processes shorter paths first
 The `jetbrains` scope measures `Library/Application Support/JetBrains` under the home directory. Known product folders are matched by year and release number against standard bundle IDs, names and versions. Patch numbers are ignored. Spotlight supplies additional installation evidence. The shared jetbrainsd helper does not represent an IDE. Executable names and user services are point-in-time evidence. Custom install locations, redirected settings and incomplete indexing can affect classification.
 
 For recognized version folders and classified children, `modified` is the latest regular-file modification observed in the subtree. Age bands start at 30, 90, 180 and 365 days. Missing or future times put plugins on hold. The 90-day review threshold cannot establish inactivity. A different installed version may still warrant review. Parent totals, settings, JDBC drivers, task history and shared tools remain protected. Plugin estimates never include a second copy of their parent totals.
+
+## Offline analysis export
+
+`desktop/package.js` projects selected entries into fixed fields and builds a script-free dashboard. History uses relative days. `plan.js` invalidates the preview on changes and passes the confirmed strings to `zip.js` for a local ZIP download using stored UTF-8 entries, CRC-32 and fixed filenames. No AI client is embedded.
