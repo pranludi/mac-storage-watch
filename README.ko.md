@@ -8,7 +8,7 @@ Mac의 저장 공간이 어디에 쓰이고, 지난번 확인한 뒤 무엇이 �
 
 ## 다운로드 및 첫 실행
 
-**[Mac Storage Watch v0.5.0 다운로드](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/Mac-Storage-Watch-v0.5.0-arm64.zip)** · Apple Silicon(M 시리즈) · macOS 13 이상
+**[Mac Storage Watch v0.6.0 다운로드](https://github.com/pranludi/mac-storage-watch/releases/download/v0.6.0/Mac-Storage-Watch-v0.6.0-arm64.zip)** · Apple Silicon(M 시리즈) · macOS 13 이상
 
 1. ZIP 파일을 다운로드합니다. 별도 개발 도구는 필요 없습니다.
 2. 압축을 풀고 **Mac Storage Watch.app**을 **응용 프로그램** 폴더로 옮긴 뒤 더블클릭합니다.
@@ -17,16 +17,16 @@ Mac의 저장 공간이 어디에 쓰이고, 지난번 확인한 뒤 무엇이 �
 <details>
 <summary><strong>macOS에서 앱을 열지 못하게 할 때 · 스크린샷 4장 보기</strong></summary>
 
-v0.5.0은 임시 서명한 빌드로 Apple 공증을 받지 않았습니다. 공식 배포본이 맞고 출처를 신뢰할 때만 진행하세요. 악성 코드가 감지됐거나 파일이 손상됐다는 경고가 나오면 열지 마세요.
+v0.6.0은 임시 서명한 빌드로 Apple 공증을 받지 않았습니다. 공식 배포본이 맞고 출처를 신뢰할 때만 진행하세요. 악성 코드가 감지됐거나 파일이 손상됐다는 경고가 나오면 열지 마세요.
 
 **1. 첫 경고에서 ‘완료’를 누릅니다.**
 
 ![Apple이 앱의 안전성을 확인할 수 없다는 첫 경고와 하단의 완료 버튼](docs/first-launch/blocked.png)
 
-다운로드한 ZIP이 그대로 있다면 터미널에서 아래 명령을 실행해 [공식 SHA-256 값](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/SHA256SUMS.txt)과 대조하세요. 값이 다르면 중단하세요.
+다운로드한 ZIP이 그대로 있다면 터미널에서 아래 명령을 실행해 [공식 SHA-256 값](https://github.com/pranludi/mac-storage-watch/releases/download/v0.6.0/SHA256SUMS.txt)과 대조하세요. 값이 다르면 중단하세요.
 
 ```sh
-shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.5.0-arm64.zip
+shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.6.0-arm64.zip
 ```
 
 **2. 시스템 설정 → 개인정보 보호 및 보안 → 보안**에서 Mac Storage Watch 옆의 **그래도 열기**를 누릅니다. 위쪽의 앱 허용 범위는 그대로 두세요.
@@ -179,7 +179,7 @@ v0.4.0을 사용 중이라면 **정리 후보 검토**에서 도구 종류, 대�
 
 파일 크기나 수정 시각만으로 미사용 여부를 확인할 수 없습니다. 개별 의존성 파일은 직접 지우지 말고 도구의 캐시 관리 정책을 먼저 확인하세요.
 
-## v0.6.0 소스 빌드 · JetBrains 정밀 진단
+## v0.6.0 · JetBrains 정밀 진단
 
 1. **JetBrains 정밀 진단 → 스캔 시작**으로 새 기록을 만드세요. 통합 진단, 앱 잔여물, 개발·AI 스캔도 같은 위치를 방문하면 정밀 분석합니다. 과거 기록에는 새 근거가 없습니다.
 2. **정리 후보 검토 → 플러그인**에서 버전별 용량, 설치·실행 근거와 최신 파일 수정 시각을 확인하세요. **JetBrains** 탭에서는 설정, 작업 기록, 드라이버와 공유 구성요소도 확인할 수 있습니다.
