@@ -8,7 +8,7 @@ Mac의 저장 공간이 어디에 쓰이고, 지난번 확인한 뒤 무엇이 �
 
 ## 다운로드 및 첫 실행
 
-**[Mac Storage Watch v0.4.0 다운로드](https://github.com/pranludi/mac-storage-watch/releases/download/v0.4.0/Mac-Storage-Watch-v0.4.0-arm64.zip)** · Apple Silicon(M 시리즈) · macOS 13 이상
+**[Mac Storage Watch v0.5.0 다운로드](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/Mac-Storage-Watch-v0.5.0-arm64.zip)** · Apple Silicon(M 시리즈) · macOS 13 이상
 
 1. ZIP 파일을 다운로드합니다. 별도 개발 도구는 필요 없습니다.
 2. 압축을 풀고 **Mac Storage Watch.app**을 **응용 프로그램** 폴더로 옮긴 뒤 더블클릭합니다.
@@ -17,16 +17,16 @@ Mac의 저장 공간이 어디에 쓰이고, 지난번 확인한 뒤 무엇이 �
 <details>
 <summary><strong>macOS에서 앱을 열지 못하게 할 때 · 스크린샷 4장 보기</strong></summary>
 
-v0.4.0은 임시 서명한 빌드로 Apple 공증을 받지 않았습니다. 공식 배포본이 맞고 출처를 신뢰할 때만 진행하세요. 악성 코드가 감지됐거나 파일이 손상됐다는 경고가 나오면 열지 마세요.
+v0.5.0은 임시 서명한 빌드로 Apple 공증을 받지 않았습니다. 공식 배포본이 맞고 출처를 신뢰할 때만 진행하세요. 악성 코드가 감지됐거나 파일이 손상됐다는 경고가 나오면 열지 마세요.
 
 **1. 첫 경고에서 ‘완료’를 누릅니다.**
 
 ![Apple이 앱의 안전성을 확인할 수 없다는 첫 경고와 하단의 완료 버튼](docs/first-launch/blocked.png)
 
-다운로드한 ZIP이 그대로 있다면 터미널에서 아래 명령을 실행해 [공식 SHA-256 값](https://github.com/pranludi/mac-storage-watch/releases/download/v0.4.0/SHA256SUMS.txt)과 대조하세요. 값이 다르면 중단하세요.
+다운로드한 ZIP이 그대로 있다면 터미널에서 아래 명령을 실행해 [공식 SHA-256 값](https://github.com/pranludi/mac-storage-watch/releases/download/v0.5.0/SHA256SUMS.txt)과 대조하세요. 값이 다르면 중단하세요.
 
 ```sh
-shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.4.0-arm64.zip
+shasum -a 256 ~/Downloads/Mac-Storage-Watch-v0.5.0-arm64.zip
 ```
 
 **2. 시스템 설정 → 개인정보 보호 및 보안 → 보안**에서 Mac Storage Watch 옆의 **그래도 열기**를 누릅니다. 위쪽의 앱 허용 범위는 그대로 두세요.
@@ -172,7 +172,7 @@ v0.4.0을 사용 중이라면 **정리 후보 검토**에서 도구 종류, 대�
 예시 | 빌드 캐시 | 500 MiB | 중간
 ```
 
-**소스 빌드에서 추가된 기능** · 새 **통합 진단** 또는 **개발·AI** 스캔 후 **정리 후보 검토**에서 다음을 확인하세요.
+**v0.5.0에서 추가된 기능** · 새 **통합 진단** 또는 **개발·AI** 스캔 후 **정리 후보 검토**에서 다음을 확인하세요.
 
 1. **패키지 파일 검토**를 펼치면 오류와 제외가 없는 Gradle 의존성 캐시의 JAR 및 Cargo의 crates.io 캐시 아카이브를 각각 할당량 상위 20개까지 표시합니다. 링크 수가 1인 일반 파일만 포함합니다. 이 용량은 이미 상위 합계에 포함됩니다.
 2. 후보를 선택하고 **AI 에이전트 검토 요청 → 요청문 전체 선택 → ⌘C**로 요약을 복사하세요. 경로와 파일명은 빠지지만 도구와 용량도 민감할 수 있으니 공유 전에 검토하세요. 앱은 AI 서비스에 접속하지 않습니다.
