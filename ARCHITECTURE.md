@@ -50,3 +50,9 @@ The `review` command reuses the trend reader and its 48 MiB detail budget. It ge
 Designated paths include the Cargo registry, Gradle caches, Homebrew cache, Xcode DerivedData, JetBrains caches and npm's `_cacache`. Project scans consider only the specified project's `target` and `node_modules`. App caches require a matching bundle ID and an inventory without errors. Ambiguous paths, nested findings and uncertain ownership stay out of estimates.
 
 Selections live in browser memory. The calculation processes shorter paths first and counts a selected ancestor and its descendants only once. Hard-link attribution depends on which path the scanner counted first. Risk labels prompt review of recovery costs.
+
+## JetBrains inspection
+
+The `jetbrains` scope measures `Library/Application Support/JetBrains` under the home directory. Known product folders are matched by year and release number against standard bundle IDs, names and versions. Patch numbers are ignored. Spotlight supplies additional installation evidence. The shared jetbrainsd helper does not represent an IDE. Executable names and user services are point-in-time evidence. Custom install locations, redirected settings and incomplete indexing can affect classification.
+
+For recognized version folders and classified children, `modified` is the latest regular-file modification observed in the subtree. Age bands start at 30, 90, 180 and 365 days. Missing or future times put plugins on hold. The 90-day review threshold cannot establish inactivity. A different installed version may still warrant review. Parent totals, settings, JDBC drivers, task history and shared tools remain protected. Plugin estimates never include a second copy of their parent totals.

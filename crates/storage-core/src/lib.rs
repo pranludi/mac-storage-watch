@@ -20,6 +20,7 @@ pub struct Row {
     pub directory: bool,
     pub identity: Option<(u64, u64)>,
     pub modified: Option<i64>,
+    pub latest_file: Option<i64>,
     pub reason: Option<&'static str>,
 }
 #[derive(Debug, Default)]

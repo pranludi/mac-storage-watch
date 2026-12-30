@@ -16,7 +16,7 @@ nav,footer{margin:16px 0}input[type=number]{width:68px}table{width:100%;border-c
 td:first-child,th:first-child{text-align:left;width:44%;overflow-wrap:anywhere}meter{width:95%}td button{overflow-wrap:anywhere;text-align:left}
 #growth{white-space:pre-line;overflow-wrap:anywhere}#path{overflow-wrap:anywhere}#state{color:var(--blue)}summary{cursor:pointer}#method{overflow-wrap:anywhere} @media(max-width:680px){td:nth-child(2),th:nth-child(2){display:none}section{padding:12px}body{font-size:12px}}
 #diagnosisGroups{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#findings{max-height:550px;overflow:auto;overflow-wrap:anywhere}
+#findings{overflow-wrap:anywhere}
 article{border-top:1px solid var(--line);padding:14px 0}
 article span{float:right;color:var(--blue);font-variant-numeric:tabular-nums}
 article p{clear:both;margin:4px 0;font-family:ui-monospace,monospace}
@@ -33,14 +33,14 @@ article div{font-size:13px}
 <small id="diagnosisWarning"></small>
 <details id="dockerBox" hidden><summary>로컬 Docker 사용량 · 디스크 이미지와 별도 집계</summary><p id="dockerText" style="white-space:pre-line"></p></details>
 <div id="diagnosisGroups"></div>
-<nav><select aria-label="진단 분류" id="diagnosisFilter"><option value="all">전체 진단</option><option value="inventory">설치 목록</option><option>설치 앱 일치</option><option>미확인 후보</option><option>설치 목록에서 사라짐</option><option>보호</option><option>개발·AI</option><option>미측정·부분</option></select>
+<nav><select aria-label="진단 분류" id="diagnosisFilter"><option value="all">전체 진단</option><option value="inventory">설치 목록</option><option>설치 앱 일치</option><option>미확인 후보</option><option>설치 목록에서 사라짐</option><option>보호</option><option>잔여물 검토</option><option>판정 보류</option><option>플러그인</option><option>개발·AI</option><option>미측정·부분</option></select>
 <input type="search" id="diagnosisQuery" placeholder="앱 이름, 번들 ID, 도구 또는 경로 검색" aria-label="진단 항목 검색"></nav>
-<div id="findings"></div>
-<footer><button id="diagnosisPrev">이전 진단</button><span id="diagnosisPage"></span><button id="diagnosisNext">다음 진단</button></footer></section>
+<footer><button id="diagnosisPrev">이전 진단</button><span id="diagnosisPage"></span><button id="diagnosisNext">다음 진단</button><label>페이지당 <select id="diagnosisSize"><option>5</option><option>10</option><option>25</option><option value="all">전체</option></select></label></footer>
+<div id="findings"></div></section>
 <details id="changes"><summary>증감 상위 경로</summary><p id="growth"></p></details>
 <section><header><h2>경로 탐색</h2><select id="metric" aria-label="크기 기준"><option value="1">할당량</option><option value="2">논리 크기</option></select></header>
 <nav><button id="back">전체 보기</button><button id="up">상위 폴더</button><span id="path"></span><input id="query" type="search" placeholder="기록된 경로 검색"><label>최소 <input id="min" type="number" min="0" value="0"> MiB</label><button id="sort">크기 ↓</button></nav>
-<table><thead><tr><th>홈 기준 경로</th><th>상대 크기</th><th>크기</th><th>파일 수</th><th>오류 / 제외</th></tr></thead><tbody id="rows"></tbody></table>
 <footer><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></footer>
+<table><thead><tr><th>홈 기준 경로</th><th>상대 크기</th><th>크기</th><th>파일 수</th><th>오류 / 제외</th></tr></thead><tbody id="rows"></tbody></table>
 <details><summary>측정 기준과 제외 경로</summary><p id="method"></p>상세 경로 표시는 제한될 수 있습니다. 새 스캔의 전체 상세 목록은 앱에서 최근 기록을 열어 확인하세요. 검색 결과는 상하위 항목을 함께 표시하며 합산하지 않습니다.</details></section>
 <script id="data" type="application/json">

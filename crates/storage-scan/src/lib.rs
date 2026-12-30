@@ -1,6 +1,7 @@
 mod diagnose;
 mod docker;
 mod inventory;
+mod jetbrains;
 mod reader;
 use std::{
     collections::HashSet,
@@ -32,6 +33,7 @@ fn unknown(path: String, errors: u64, reason: &'static str) -> Row {
     }
 }
 fn merge(parent: &mut Row, child: &Row) {
+    parent.latest_file = parent.latest_file.max(child.latest_file);
     parent.errors += child.errors;
     parent.skipped += child.skipped;
     if let Some(s) = child.size {
@@ -67,6 +69,7 @@ fn excluded(path: &Path, rules: &[PathBuf]) -> bool {
 }
 type Sink<'a> = dyn FnMut(usize, &Row) -> io::Result<()> + 'a;
 struct Walker<'a> {
+    ide: Option<jetbrains::Evidence>,
     reader: reader::Reader,
     sink: &'a mut Sink<'a>,
     home: &'a Path,
@@ -108,6 +111,7 @@ impl Walker<'_> {
             path: name,
             directory: m.is_dir(),
             identity: Some((m.dev(), m.ino())),
+            latest_file: m.is_file().then(|| m.mtime()),
             modified: Some(m.mtime()),
             size: Some(Size {
                 allocated: m.blocks() * 512,
@@ -123,6 +127,25 @@ impl Walker<'_> {
             diagnose::archive(d, &row.path, m.blocks() * 512);
         }
         if m.is_dir() {
+            if row.path == jetbrains::ROOT
+                && let Some(d) = &self.scan.diagnosis
+            {
+                self.ide = Some(jetbrains::Evidence::collect(
+                    self.home,
+                    &self.exclude,
+                    d,
+                    || {
+                        if (self.progress)(
+                            self.scan.visited,
+                            self.start.elapsed().as_millis() as u64,
+                        ) {
+                            Ok(())
+                        } else {
+                            Err(io::Error::other("스캔 취소됨"))
+                        }
+                    },
+                )?);
+            }
             let entries = if self.scan.diagnosis.is_some() {
                 self.reader.open(&full, || {
                     (self.progress)(self.scan.visited, self.start.elapsed().as_millis() as u64)
@@ -161,7 +184,7 @@ impl Walker<'_> {
                 if depth < 3
                     && let Some(d) = &mut self.scan.diagnosis
                 {
-                    diagnose::record(d, &mut item, depth + 1);
+                    diagnose::record(d, &mut item, depth + 1, self.ide.as_ref());
                 }
                 merge(&mut row, &item);
                 (self.sink)(depth + 1, &item)?;
@@ -206,6 +229,7 @@ pub fn run_detailed(
     rules.sort();
     rules.dedup();
     let mut w = Walker {
+        ide: None,
         reader: reader::Reader::default(),
         sink,
         home,
@@ -284,7 +308,7 @@ pub fn run_detailed(
                 item.errors = 0;
                 item.skipped = 1;
             }
-            diagnose::record(d, &mut item, 0);
+            diagnose::record(d, &mut item, 0, w.ide.as_ref());
         }
         (w.sink)(0, &item)?;
         merge(&mut w.scan.summary, &item);

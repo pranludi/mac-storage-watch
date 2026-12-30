@@ -26,11 +26,11 @@ function update() {
   $('prompt').value=reviewPrompt(items,chosen)
   $('selectPrompt').disabled=!$('prompt').value
   const totals=estimate(items,chosen)
-  $('range').textContent=totals.count ? '0 B ~ '+size(totals.allocated) : '선택 없음'
+  $('range').textContent=totals.count ? '0 B ~ '+size(totals.allocated) : chosen.size?'합산 대상 없음':'선택 없음'
   $('logical').textContent=size(totals.logical)
   $('reset').disabled=!chosen.size
-  $('selected').textContent='선택 '+chosen.size+'건 · 합산 '+totals.count+'건 · 중복 제외 '+totals.overlap+'건'
-  $('breakdown').textContent=['캐시','앱 캐시','빌드'].map(group=>{
+  $('selected').textContent='선택 '+chosen.size+'건 · AI 전용 '+items.filter(i=>i.aiOnly&&chosen.has(i.path)).length+'건 · 합산 '+totals.count+'건 · 중복 제외 '+totals.overlap+'건'
+  $('breakdown').textContent=['캐시','앱 캐시','빌드','플러그인'].map(group=>{
     const sum=estimate(items.filter(i=>i.group===group),chosen)
     return sum.count ? group+' '+size(sum.allocated) : ''
   }).filter(Boolean).join('　·　')
@@ -38,22 +38,24 @@ function update() {
 function draw() {
   const list=$('items')
   list.replaceChildren()
-  list.scrollTop=0
   $('filters').replaceChildren()
   const q=$('query').value.toLowerCase()
   let rows=[]
-  for (const group of ['후보','선택','보류','보호']) {
-    const subset=items.filter(i=>group==='후보'?i.eligible:group==='선택'?chosen.has(i.path):i.group===group)
+  for (const group of ['후보','선택','보류','보호','플러그인','JetBrains']) {
+    const subset=items.filter(i=>group==='후보'?i.eligible:group==='선택'?chosen.has(i.path):
+      group==='플러그인'?i.plugin:group==='JetBrains'?i.ide:i.group===group)
+    if (!subset.length && ['플러그인','JetBrains'].includes(group)) continue
     const b=add($('filters'),'button',group+' '+subset.length)
     b.setAttribute('aria-pressed',String(mode===group))
     b.onclick=()=>{mode=group;page=0;draw()}
-    if (mode===group) rows=subset.filter(i=>[i.category,i.path,i.reason,i.status].some(x=>x?.toLowerCase().includes(q)))
+    if (mode===group) rows=subset.filter(i=>[i.category,i.path,i.reason,i.status,i.evidence].some(x=>x?.toLowerCase().includes(q)))
   }
-  page=Math.min(page,Math.max(0,Math.ceil(rows.length/20)-1))
-  for (const item of rows.slice(page*20,page*20+20)) {
+  const perPage=$('pageSize').value==='all'?Math.max(rows.length,1):Number($('pageSize').value)||5
+  page=Math.min(page,Math.max(0,Math.ceil(rows.length/perPage)-1))
+  for (const item of rows.slice(page*perPage,(page+1)*perPage)) {
     const card=add(list,'article','')
     add(card,'b','할당 '+size(item.allocated)+'　/　논리 '+size(item.logical))
-    if (item.eligible) {
+    if (item.eligible || item.aiOnly) {
       const label=add(card,'label','')
       const box=add(label,'input','')
       box.type='checkbox'
@@ -65,10 +67,11 @@ function draw() {
         if (mode==='선택') draw()
         else $('filters').children[1].textContent='선택 '+chosen.size
       }
-      add(label,'span',item.category+' · 위험 '+item.risk)
+      add(label,'span',(item.plugin?item.path.split('/').at(-2)+' · 플러그인':item.category)+(item.aiOnly?' · 보류 · AI 검토만': ' · 위험 '+item.risk))
     } else add(card,'span',item.category+' · '+item.status)
     add(card,'p','~/'+item.path)
     add(card,'div',item.reason)
+    if (item.ide && item.evidence && item.evidence!==item.reason) add(card,'div',item.evidence+' · 확신도 '+item.confidence)
     if (item.eligible && ['.gradle/caches','.cargo/registry'].includes(item.path)) {
       const data=records[+$('history').value].diagnosis?.archives
       const files=Array.isArray(data) ? data.filter(r=>Array.isArray(r) && r[0]===item.path) : []
@@ -80,12 +83,12 @@ function draw() {
       } else add(card,'p',data?'조건에 맞는 패키지 파일 없음':'파일 목록은 새 통합 진단 또는 개발·AI 진단이 필요합니다.')
     }
     add(card,'small','오류 '+item.errors+' · 제외 '+item.skipped+
-      (item.modified!=null?' · 수정 '+new Date(item.modified*1000).toLocaleDateString('ko-KR'):''))
+      (item.modified!=null?(item.versioned?' · 최신 파일 수정 ':' · 수정 ')+new Date(item.modified*1000).toLocaleDateString('ko-KR'):''))
   }
   if (!rows.length) list.textContent='표시할 항목이 없습니다.'
-  $('page').textContent=rows.length+'건 · '+(page+1)+' / '+Math.max(1,Math.ceil(rows.length/20))+'쪽'
+  $('page').textContent=rows.length+'건 · '+(page+1)+' / '+Math.max(1,Math.ceil(rows.length/perPage))+'쪽'
   $('prev').disabled=!page
-  $('next').disabled=(page+1)*20>=rows.length
+  $('next').disabled=(page+1)*perPage>=rows.length
 }
 function loadReview() {
   const s=records[+$('history').value]
@@ -97,7 +100,16 @@ function loadReview() {
     '통합 진단이나 프로젝트 빌드 기록을 선택하세요.':'완전히 측정된 지정 경로만 선택할 수 있습니다. 보류·보호 항목은 합산하지 않습니다.'
   $('potential').textContent=items.some(i=>i.eligible)?size(estimate(items,new Set(items.map(i=>i.path))).allocated):'후보 없음'
   chosen.clear()
-  mode='후보'
+  const plugins=items.filter(i=>i.plugin)
+  const root=items.find(i=>i.path===ideRoot)
+  $('ide').hidden=!plugins.length
+  const total=rows=>size(rows.reduce((sum,i)=>sum+(i.allocated??0),0))
+  $('ideSummary').textContent='IDE 데이터 '+size(root?.allocated)+'　·　플러그인 '+plugins.length+'개 폴더 '+total(plugins)+
+    '　·　검토 후보 '+total(plugins.filter(i=>i.eligible))+'　·　보류 '+total(plugins.filter(i=>i.group==='보류'))+
+    '　·　보호 '+total(plugins.filter(i=>i.group==='보호'))
+  if (plugins.length) $('note').textContent='플러그인만 별도 집계합니다. 보류 항목의 AI 검토 선택은 예상 확보량에 포함되지 않습니다.'
+  mode=s.scope==='jetbrains'?(plugins.length?'플러그인':'JetBrains'):'후보'
+  if (!items.some(i=>i.ide) && mode==='JetBrains') mode='후보'
   page=0
   $('query').value=''
   update()
@@ -107,6 +119,7 @@ records.forEach((s,i)=>$('history').add(new Option(new Date(s.at).toLocaleString
 $('history').onchange=loadReview
 $('selectPrompt').onclick=()=>$('prompt').select()
 $('reset').onclick=loadReview
+$('pageSize').onchange=()=>{page=0;draw()}
 $('query').oninput=()=>{page=0;draw()}
 $('prev').onclick=()=>{page--;draw()}
 $('next').onclick=()=>{page++;draw()}

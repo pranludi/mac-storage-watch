@@ -33,3 +33,9 @@ Some Library locations require macOS consent. Access denials and timeouts remain
 ## Read-only cleanup review
 
 Keep `review.html` private. It may contain paths and app metadata from multiple snapshots. Review refreshes only the report and leaves source snapshots untouched. Checkboxes change estimates only. The review cannot delete files, move items to Trash, invoke package managers or schedule cleanup. Historical records cannot establish current use or recoverability.
+
+## JetBrains evidence and AI review
+
+When a diagnostic reaches the JetBrains support directory, it checks app bundle metadata and invokes the read-only macOS commands `mdfind`, `ps -axo comm=` and `launchctl list`. Each command has a four-second timeout. Process arguments are not requested. Raw output from these three commands is discarded. The scanner leaves services unchanged and does not inspect the contents of settings, plugins or logs.
+
+The manual AI prompt uses fixed categories and evidence labels, an age band and rounded-up allocation. It excludes paths, version folder names, bundle IDs and raw process names. Keep the underlying reports private.

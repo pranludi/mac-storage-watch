@@ -75,3 +75,51 @@ try {
 } finally {
   rmSync(home,{recursive:true})
 }
+
+const now=Date.UTC(2026,1,1)
+const plugin={...cache,category:'JetBrains · 플러그인',nested:true,modified:now/1000-100*86400,
+  path:'Library/Application Support/JetBrains/Rider2025.1/plugins',status:'판정 보류',key:'partial_inventory',evidence:'<private>',protection:'private',advice:'private'}
+const ideItems=f=>reviewItems({...sample,at:now,scope:'jetbrains',diagnosis:{findings:[f]}})
+const choice=new Set([plugin.path])
+const held=ideItems(plugin)
+assert.equal(held[0].aiOnly,true)
+assert.equal(estimate(held,choice).allocated,0)
+const request=reviewPrompt(held,choice)
+assert.match(request,/보류 · 확보량 제외/)
+assert.match(request,/목록 불완전/)
+assert.match(request,/90일 이상/)
+assert.doesNotMatch(request,/private|Rider|2025|Library|\//)
+const old={...plugin,key:'different',status:'잔여물 검토'}
+assert.equal(estimate(ideItems(old),choice).allocated,1024)
+for(const change of [{key:'uncertain'},{modified:now/1000},{modified:null},{errors:1},{skipped:1},{status:'보호'},{path:plugin.path+'/child'}]){
+  assert.equal(ideItems({...old,...change})[0].eligible,false)
+}
+assert.equal(reviewPrompt(ideItems({...plugin,status:'보호'}),choice),'')
+console.log('PASS JetBrains evidence, age limits, AI-only selection and redaction')
+
+const fixture={...sample,scope:'jetbrains',at:now,diagnosis:{findings:Array.from({length:9},(_,n)=>({
+  ...plugin,path:plugin.path.replace('2025.1','2025.'+(n+1))
+}))}}
+const elements={}
+const get=id=>elements[id]??={value:0,children:[],add(){},setAttribute(){},append(e){this.children.push(e)},replaceChildren(){this.children=[]}}
+let index=0
+const document={getElementById:get,createElement:()=>get('node'+index++),
+  querySelectorAll:()=>[{textContent:JSON.stringify(fixture),remove(){}}]}
+runInNewContext(src+'\n'+readFileSync(new URL('./plan.js',import.meta.url),'utf8'),{document,Option:class{}})
+assert.equal(get('items').children.length,5)
+const firstBox=()=>get('items').children[0].children[1].children[0]
+firstBox().checked=true
+firstBox().onchange()
+assert.equal(get('range').textContent,'합산 대상 없음')
+assert.match(get('prompt').value,/보류 · 확보량 제외/)
+get('next').onclick()
+assert.equal(get('items').children.length,4)
+get('prev').onclick()
+assert(firstBox().checked)
+get('pageSize').value='all'
+get('pageSize').onchange()
+assert.equal(get('items').children.length,9)
+assert(firstBox().checked)
+get('reset').onclick()
+assert.equal(get('prompt').value,'')
+console.log('PASS plugin page navigation, selection, show all and reset')

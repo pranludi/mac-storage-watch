@@ -139,7 +139,7 @@ fn main() -> io::Result<()> {
             dir.display()
         ),
         _ => println!(
-            "storage-cli scan [quick|home|diagnose|apps|containers|dev-ai|project:PATH|RELATIVE_PATH] [EXCLUDE ...]\n  watch   같은 스캔 후 로컬 보고서 열기\n  review [--no-open]  정리 후보 검토 및 예상 확보량\n  trends [--no-open]  저장 공간 변화 추적\n  status  최근 기록 목록\n  report [INDEX]  기존 기록 열기 (기본 0)\n  doctor  범위와 볼륨 확인\nCtrl+C 취소 · 자동 실행 및 공유 없음"
+            "storage-cli scan [quick|home|diagnose|apps|containers|dev-ai|jetbrains|project:PATH|RELATIVE_PATH] [EXCLUDE ...]\n  watch   같은 스캔 후 로컬 보고서 열기\n  review [--no-open]  정리 후보 검토 및 예상 확보량\n  trends [--no-open]  저장 공간 변화 추적\n  status  최근 기록 목록\n  report [INDEX]  기존 기록 열기 (기본 0)\n  doctor  범위와 볼륨 확인\nCtrl+C 취소 · 자동 실행 및 공유 없음"
         ),
     }
     Ok(())

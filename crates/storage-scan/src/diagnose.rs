@@ -1,4 +1,4 @@
-use super::relative;
+use super::{jetbrains, relative};
 use std::{
     io,
     path::{Path, PathBuf},
@@ -61,6 +61,7 @@ pub fn roots(scope: &str) -> io::Result<Option<Vec<PathBuf>>> {
     match scope {
         "apps" | "diagnose" => roots.extend(LIBRARY.iter().map(PathBuf::from)),
         "containers" => roots.extend(CONTAINERS.iter().map(PathBuf::from)),
+        "jetbrains" => roots.push(jetbrains::ROOT.into()),
         "dev-ai" => (),
         _ if scope.starts_with("project:") => {
             let project = relative(&scope[8..])?;
@@ -175,7 +176,7 @@ fn ownership(d: &Diagnosis, f: &mut Finding) {
     }
 }
 
-pub fn record(d: &mut Diagnosis, r: &mut Row, depth: usize) {
+pub fn record(d: &mut Diagnosis, r: &mut Row, depth: usize, ide: Option<&jetbrains::Evidence>) {
     let modified = r.modified;
     let p = Path::new(&r.path);
     let parent = p.parent().unwrap_or(Path::new(""));
@@ -194,6 +195,26 @@ pub fn record(d: &mut Diagnosis, r: &mut Row, depth: usize) {
     };
     let subgroup = if r.directory {
         match parent.to_str().unwrap_or_default() {
+            _ if ide.is_some()
+                && parent.parent() == Some(Path::new(jetbrains::ROOT))
+                && matches!(
+                    p.file_name().and_then(|n| n.to_str()),
+                    Some(
+                        "plugins"
+                            | "jdbc-drivers"
+                            | "options"
+                            | "settingsSync"
+                            | "tasks"
+                            | "workspace"
+                            | "keymaps"
+                            | "codestyles"
+                            | "templates"
+                            | "scratches"
+                    )
+                ) =>
+            {
+                Some("JetBrains · 하위 데이터")
+            }
             "Library/Application Support/JetBrains" | "Library/Caches/JetBrains" => {
                 Some("JetBrains · 버전별 데이터")
             }
@@ -253,6 +274,9 @@ pub fn record(d: &mut Diagnosis, r: &mut Row, depth: usize) {
     } else {
         return;
     };
+    if let Some(e) = ide {
+        jetbrains::classify(e, &mut f, r);
+    }
     if let Some(reason) = r.reason {
         if matches!(
             reason,

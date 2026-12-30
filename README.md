@@ -179,6 +179,21 @@ Example | Build cache | 500 MiB | Medium
 
 Size and modification time cannot prove a file is unused. Check the owning tool's cache policy before considering any changes to individual dependencies.
 
+## v0.6.0 source build · JetBrains inspection
+
+1. Select **JetBrains 정밀 진단** and **스캔 시작** for a fresh scan. Combined, app and developer/AI scans also inspect the same location when reached. Older records lack the new evidence.
+2. Open **정리 후보 검토 → 플러그인** to see sizes by IDE version, installation and activity evidence, and latest file modification times. The **JetBrains** tab also covers settings, task history, drivers and shared components.
+3. Previous, page and next controls appear above diagnostic and review lists. Each page expands to fit its rows without an inner scrollbar. Choose **페이지당 → 전체** to show all filtered rows. Long lists use normal page scrolling.
+4. **AI 검토만** adds a held item's evidence to the prompt without increasing estimated savings. Review the tool family, allocation, age band and installation evidence before copying.
+
+Matching installations or activity trigger protection. Incomplete inventories or failed checks put items on hold. Only fully measured plugins unchanged for at least 90 days with no matching version or activity after cross-checks can enter review. Custom plugins and settings can be difficult to restore. There is no deletion action.
+
+```sh
+open -n --env MSW_MANUAL_ACTION=jetbrains "target/release/Mac Storage Watch.app"
+target/release/storage-cli watch jetbrains
+target/release/storage-cli review
+```
+
 ## Reading the results
 
 - **Unmeasured (미측정)** means the size is unknown. Denied access or a missing required path makes the scan partial.
